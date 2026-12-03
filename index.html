@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>マルチフォームチェッカー</title>
-  <meta name="description" content="iPadやPCのブラウザだけであらゆるスポーツのフォームをリアルタイム解析。AI骨格検出でパーツ別横ライン・個別ポイント・カスタムライン・道具追尾・残影を可視化します。" />
+  <meta name="description" content="iPadやPCのブラウザだけであらゆるスポーツのフォームをリアルタイム解析。AI骨格検出で個別ポイント・横ライン・カスタムライン・残影・道具追尾を可視化します。" />
 
   <!-- OGP メタタグ -->
   <meta property="og:title" content="マルチフォームチェッカー" />
-  <meta property="og:description" content="AI骨格検出と道具・ボール追尾でバスケ・ゴルフ・野球・テニス等のフォームを可視化する無料Webアプリ。" />
+  <meta property="og:description" content="AI骨格検出と残影・道具追尾でバスケ・ゴルフ・野球・テニス等のフォームを可視化する無料Webアプリ。" />
   <meta property="og:type" content="website" />
 
   <!-- iPad / iPhone ホーム画面追加（PWA風フルスクリーン）対応 -->
@@ -96,7 +96,7 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
             マルチフォームチェッカー
           </h1>
-          <p class="text-[11px] text-slate-400">AI骨格検出 ＆ カスタムライン・道具追尾・残影解析</p>
+          <p class="text-[11px] text-slate-400">AI骨格検出 ＆ カスタムライン・残影・道具追尾</p>
         </div>
       </div>
 
@@ -138,9 +138,9 @@
     <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800/80 rounded-2xl p-4 sm:p-6 border border-slate-700/80 shadow-xl flex flex-col gap-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 class="text-base sm:text-xl font-extrabold text-white">見たいラインを選んで、すぐにフォームチェック</h2>
+          <h2 class="text-base sm:text-xl font-extrabold text-white">見たいポイントやラインを選んで、すぐにフォームチェック</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-            下のパネルで「体の横ライン」「つなぐライン」「道具・残影」を設定し、スタートを押すと全画面の映像解析が始まります。
+            下のパネルで「個別ポイント」「横ライン」「つなぐライン」「残影・道具」を自由に設定し、スタートを押すと全画面の映像解析が始まります。
           </p>
         </div>
       </div>
@@ -151,7 +151,7 @@
           <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-extrabold flex items-center justify-center shrink-0">1</span>
           <div>
             <p class="font-bold text-slate-100">表示したい項目を選ぶ</p>
-            <p class="text-slate-400 mt-0.5 leading-relaxed">下のパネルでポイントやライン、残影・道具を自由に設定します。</p>
+            <p class="text-slate-400 mt-0.5 leading-relaxed">下の1〜5のパネルでポイントやライン、残影・道具を設定します。</p>
           </div>
         </div>
         <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
@@ -234,7 +234,7 @@
           <button id="btnClearPoints" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold transition">すべて解除</button>
         </div>
         <p class="text-xs text-slate-400 leading-relaxed">
-          タップした部位に単体のターゲットポイントを表示します。ブレや特定の関節の動きだけを追いたいときに便利です。
+          タップした部位に単体のターゲットポイントを表示します。頭のブレや特定関節の動きだけを追いたいときに便利です。
         </p>
 
         <div class="flex flex-col gap-1.5">
@@ -451,7 +451,7 @@
       <video id="sourceVideo" class="w-full h-full object-contain" playsinline webkit-playsinline muted autoplay></video>
       <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full pointer-events-auto"></canvas>
 
-      <!-- 右上：「⚙ 設定」ボタン（従来の「UIを表示」の役割） -->
+      <!-- 右上：「⚙ 設定」ボタン -->
       <button id="openSettingsBtn" class="fixed top-4 right-4 z-50 px-4 py-2.5 rounded-full bg-slate-900/75 hover:bg-slate-800/95 backdrop-blur-md text-white border border-white/30 text-xs sm:text-sm font-bold shadow-2xl transition flex items-center gap-1.5 active:scale-95" style="top: max(1rem, env(safe-area-inset-top));">
         ⚙ 設定
       </button>
@@ -531,19 +531,19 @@
       </div>
       <div class="space-y-3 text-xs sm:text-sm leading-relaxed">
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
-          <h3 class="font-bold text-cyan-400 mb-1">1. 横ライン ＆ 個別ポイント</h3>
-          <p class="text-slate-300">チェックを入れた左右ペアの横ラインと、単体で選んだ個別ポイント（頭や各関節）を表示します。頭のブレや特定関節の軌跡だけを見たいときは、個別ポイント＋残影の組み合わせが効果的です。</p>
+          <h3 class="font-bold text-emerald-400 mb-1">1. 個別ポイント ＆ 2. 横ライン表示</h3>
+          <p class="text-slate-300">単体で選んだ部位（頭や各関節）のターゲット表示と、左右ペアを結ぶ横ライン（傾き角度つき）を自由にON/OFFできます。</p>
         </div>
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
-          <h3 class="font-bold text-orange-400 mb-1">2. ラインをつなぐ（選んだ順に接続）</h3>
+          <h3 class="font-bold text-orange-400 mb-1">3. ラインをつなぐ（選んだ順）</h3>
           <p class="text-slate-300">「右肩 → 右肘 → 右手の平」や「右骨盤 → 右膝 → 右つま先」など、気になる部位をタップした順にオレンジ色のラインで結び、途中の関節角度を自動計測します。</p>
         </div>
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
-          <h3 class="font-bold text-amber-400 mb-1">3. 道具・ボール追尾のコツ</h3>
-          <p class="text-slate-300">道具の種類（ボール・クラブ・バット・ラケット）を選び、スタート後に「⚙ 設定」→「映像から色を登録（スポイト）」を押して映像上の道具をタップしてください。先端に目立つ色のテープを巻くとさらに高精度に追尾します。</p>
+          <h3 class="font-bold text-cyan-400 mb-1">4. 動きの残影 ＆ 5. 道具追尾</h3>
+          <p class="text-slate-300">残影は0.1秒単位で最大3.0秒まで調整できます。道具（ボール・クラブ・バット・ラケット）を追尾する際は、スタート後に「⚙ 設定」→「映像から色を登録（スポイト）」で映像上の道具をタップすると高精度に追尾します。</p>
         </div>
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
-          <h3 class="font-bold text-emerald-400 mb-1">4. iPadホーム画面への追加</h3>
+          <h3 class="font-bold text-amber-400 mb-1">iPadのホーム画面に追加</h3>
           <p class="text-slate-300">Safariの共有ボタン（□に↑）から「ホーム画面に追加」を選ぶと、アドレスバーのない全画面アプリとして使えます。</p>
         </div>
       </div>
@@ -689,8 +689,522 @@
 
       equipType: 'none',      // デフォルト: なし
       equipAnchor: null,      // デフォルト: 未選択（'left' | 'center' | 'right' | null）
-// ... existing code ... -->
-    // 道具種類・接続基準UI更新
+      equipTargetHSV: { h: 20, s: 70, v: 65 },
+      equipSensitivity: 50,
+      lastEquipData: null,
+      eyedropperMode: false,
+
+      trailDurationSec: 0.0,
+      trailTarget: 'all',
+      trailHistory: [],
+
+      rafId: null,
+      lastVideoTime: -1,
+      lastPoseResult: null,
+      forceReprocess: false,
+      videoObjectUrl: null,
+      toastTimer: null
+    };
+
+    // =========================================================================
+    // 通知バナー ＆ 映像画面トースト（alert不使用）
+    // =========================================================================
+    function showBanner(type, title, body) {
+      errorBanner.classList.remove(
+        'hidden',
+        'bg-rose-500/15', 'border-rose-500/30', 'text-rose-200',
+        'bg-cyan-500/15', 'border-cyan-500/30', 'text-cyan-200',
+        'bg-emerald-500/15', 'border-emerald-500/30', 'text-emerald-200'
+      );
+      if (type === 'error') {
+        errorBanner.classList.add('bg-rose-500/15', 'border-rose-500/30', 'text-rose-200');
+        bannerIcon.innerHTML = `<svg class="w-5 h-5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+      } else if (type === 'success') {
+        errorBanner.classList.add('bg-emerald-500/15', 'border-emerald-500/30', 'text-emerald-200');
+        bannerIcon.innerHTML = `<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+      } else {
+        errorBanner.classList.add('bg-cyan-500/15', 'border-cyan-500/30', 'text-cyan-200');
+        bannerIcon.innerHTML = `<svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+      }
+      bannerTitle.textContent = title;
+      bannerBody.textContent = body;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hideBanner() {
+      errorBanner.classList.add('hidden');
+    }
+    closeBannerBtn.addEventListener('click', hideBanner);
+
+    function showStageToast(text) {
+      stageToast.textContent = text;
+      stageToast.classList.remove('hidden');
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        stageToast.classList.add('hidden');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 使い方ガイドモーダル
+    // =========================================================================
+    function openGuide() { guideModal.classList.remove('hidden'); }
+    function closeGuide() { guideModal.classList.add('hidden'); }
+
+    openGuideBtn.addEventListener('click', openGuide);
+    closeGuideBtn.addEventListener('click', closeGuide);
+    closeGuideFooterBtn.addEventListener('click', closeGuide);
+    guideModal.addEventListener('click', (e) => {
+      if (e.target === guideModal) closeGuide();
+    });
+
+    // =========================================================================
+    // 映像画面 ⇔ ホーム（設定）画面の切り替え
+    // =========================================================================
+    function updateResumeBar() {
+      if (state.mode === 'camera') {
+        resumeStatusText.textContent = 'カメラが起動中です';
+        resumeBar.classList.remove('hidden');
+      } else if (state.mode === 'video') {
+        resumeStatusText.textContent = '動画が読み込み済みです';
+        resumeBar.classList.remove('hidden');
+      } else {
+        resumeBar.classList.add('hidden');
+      }
+    }
+
+    function setStageView(open) {
+      state.isStageOpen = open;
+      if (open) {
+        document.body.classList.add('stage-active');
+        if (state.mode === 'camera') {
+          stageCameraMiniBar.classList.remove('hidden');
+          videoControls.classList.add('hidden');
+        } else if (state.mode === 'video') {
+          stageCameraMiniBar.classList.add('hidden');
+          videoControls.classList.remove('hidden');
+        }
+        requestAnimationFrame(() => {
+          resizeOverlayCanvas();
+          state.forceReprocess = true;
+        });
+      } else {
+        document.body.classList.remove('stage-active');
+        setEyedropperMode(false);
+        updateResumeBar();
+      }
+    }
+
+    openSettingsBtn.addEventListener('click', () => setStageView(false));
+    resumeStageBtn.addEventListener('click', () => {
+      if (state.mode !== 'none') setStageView(true);
+    });
+    stopMediaHomeBtn.addEventListener('click', () => {
+      stopCurrentMedia();
+      state.mode = 'none';
+      updateResumeBar();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.eyedropperMode) {
+          setEyedropperMode(false);
+        } else if (state.isStageOpen) {
+          setStageView(false);
+        } else if (!guideModal.classList.contains('hidden')) {
+          closeGuide();
+        }
+      }
+    });
+
+    // =========================================================================
+    // MediaPipe PoseLandmarker 初期化（GPU → CPU 自動フォールバック）
+    // =========================================================================
+    async function initPoseLandmarker() {
+      const modelUrl =
+        'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+        );
+        try {
+          state.poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
+            runningMode: 'VIDEO',
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.45,
+            minPosePresenceConfidence: 0.45,
+            minTrackingConfidence: 0.45
+          });
+        } catch (gpuErr) {
+          console.warn('GPU推論の初期化に失敗したためCPUへフォールバックします:', gpuErr);
+          state.poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
+            runningMode: 'VIDEO',
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.45,
+            minPosePresenceConfidence: 0.45,
+            minTrackingConfidence: 0.45
+          });
+        }
+
+        state.isModelReady = true;
+        aiStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        aiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        aiStatusText.textContent = 'AI準備完了';
+        state.forceReprocess = true;
+      } catch (err) {
+        console.error('MediaPipe初期化エラー:', err);
+        aiStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        aiStatusDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        aiStatusText.textContent = 'AI読込失敗';
+        showBanner('error', 'AIモデルの読み込みに失敗しました', 'インターネット接続を確認し、ページを再読み込みしてください。');
+      }
+    }
+
+    // =========================================================================
+    // カメラ起動・停止・切替・鏡像反転
+    // =========================================================================
+    function stopCurrentMedia() {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      if (state.stream) {
+        state.stream.getTracks().forEach((t) => t.stop());
+        state.stream = null;
+      }
+      sourceVideo.pause();
+      sourceVideo.srcObject = null;
+      if (state.videoObjectUrl) {
+        URL.revokeObjectURL(state.videoObjectUrl);
+        state.videoObjectUrl = null;
+      }
+      sourceVideo.removeAttribute('src');
+      sourceVideo.load();
+      state.lastPoseResult = null;
+      state.lastEquipData = null;
+      state.trailHistory = [];
+      state.lastVideoTime = -1;
+      clearCanvas();
+    }
+
+    // タブ離脱時にカメラを自動解放（他タブとの競合防止）
+    window.addEventListener('pagehide', stopCurrentMedia);
+    window.addEventListener('beforeunload', stopCurrentMedia);
+
+    function updateMirrorUI() {
+      const facingText = state.facingMode === 'user' ? 'イン' : 'アウト';
+      homeCameraFacingLabel.textContent = facingText;
+      stageCameraFacingLabel.textContent = facingText;
+
+      if (state.mode === 'camera' && state.isMirrored) {
+        sourceVideo.classList.add('mirror-video');
+      } else {
+        sourceVideo.classList.remove('mirror-video');
+      }
+
+      const mirrorText = state.isMirrored ? 'ON' : 'OFF';
+      homeMirrorStateLabel.textContent = mirrorText;
+      stageMirrorStateLabel.textContent = mirrorText;
+
+      if (state.isMirrored) {
+        homeMirrorToggleBtn.className = 'px-3 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 font-bold transition';
+        stageMirrorToggleBtn.className = 'px-3 py-2 rounded-full bg-slate-900/70 hover:bg-slate-800/90 backdrop-blur-md text-cyan-300 border border-cyan-400/40 text-xs font-bold shadow-lg transition active:scale-95';
+      } else {
+        homeMirrorToggleBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 font-bold transition';
+        stageMirrorToggleBtn.className = 'px-3 py-2 rounded-full bg-slate-900/70 hover:bg-slate-800/90 backdrop-blur-md text-slate-400 border border-white/20 text-xs font-bold shadow-lg transition active:scale-95';
+      }
+    }
+
+    async function requestCameraWithFallback() {
+      const candidates = [
+        { audio: false, video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+        { audio: false, video: { facingMode: state.facingMode } },
+        { audio: false, video: true }
+      ];
+      let lastErr = null;
+      for (const constraints of candidates) {
+        try {
+          return await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (err) {
+          lastErr = err;
+          if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError' || err.name === 'NotReadableError') {
+            throw err;
+          }
+        }
+      }
+      throw lastErr;
+    }
+
+    async function startCamera() {
+      hideBanner();
+      stopCurrentMedia();
+
+      if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        showBanner('error', 'HTTPS接続が必要です', 'カメラを使用するには https:// で始まるURLからアクセスしてください。');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner('error', 'この環境ではカメラを起動できません', 'ブラウザの制限によりカメラが利用できません。「動画を選んでスタート」からお試しください。');
+        return;
+      }
+
+      try {
+        const stream = await requestCameraWithFallback();
+        state.stream = stream;
+        state.mode = 'camera';
+
+        sourceVideo.srcObject = stream;
+        sourceVideo.muted = true;
+        updateMirrorUI();
+        updateResumeBar();
+
+        setStageView(true);
+        await sourceVideo.play();
+        resizeOverlayCanvas();
+        startProcessingLoop();
+      } catch (err) {
+        console.error('カメラ起動エラー:', err);
+        let detail = `エラー内容: ${err.name || 'UnknownError'}`;
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          detail = 'カメラの使用が拒否されました。ブラウザのアドレスバー付近の権限設定からカメラを「許可」にして再試行してください。';
+        } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+          detail = '他のタブやアプリでカメラが使用中です。別のタブを閉じてから再度お試しください。';
+        } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+          detail = '利用可能なカメラが見つかりませんでした。';
+        }
+        showBanner('error', `カメラを起動できませんでした (${err.name || 'Error'})`, `${detail} 録画した動画は「動画を選んでスタート」から解析できます。`);
+      }
+    }
+
+    startCameraBtn.addEventListener('click', startCamera);
+
+    function handleSwitchCamera() {
+      state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+      state.isMirrored = state.facingMode === 'user';
+      updateMirrorUI();
+      if (state.mode === 'camera') {
+        startCamera();
+      }
+    }
+    homeSwitchCameraBtn.addEventListener('click', handleSwitchCamera);
+    stageSwitchCameraBtn.addEventListener('click', handleSwitchCamera);
+
+    function handleToggleMirror() {
+      state.isMirrored = !state.isMirrored;
+      state.trailHistory = [];
+      updateMirrorUI();
+    }
+    homeMirrorToggleBtn.addEventListener('click', handleToggleMirror);
+    stageMirrorToggleBtn.addEventListener('click', handleToggleMirror);
+
+    // =========================================================================
+    // 動画ファイル読み込み ＆ 再生コントロール
+    // =========================================================================
+    videoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      hideBanner();
+      stopCurrentMedia();
+
+      state.mode = 'video';
+      sourceVideo.classList.remove('mirror-video');
+
+      state.videoObjectUrl = URL.createObjectURL(file);
+      sourceVideo.src = state.videoObjectUrl;
+      sourceVideo.muted = true;
+      sourceVideo.loop = false;
+
+      sourceVideo.onloadedmetadata = () => {
+        seekBar.max = sourceVideo.duration || 0;
+        seekBar.value = 0;
+        durationLabel.textContent = `${(sourceVideo.duration || 0).toFixed(2)}s`;
+        currentTimeLabel.textContent = '0.00s';
+        updateResumeBar();
+        setStageView(true);
+        sourceVideo.pause();
+        sourceVideo.currentTime = 0;
+        state.forceReprocess = true;
+        updatePlayPauseUI();
+        startProcessingLoop();
+      };
+
+      sourceVideo.onloadeddata = () => {
+        resizeOverlayCanvas();
+        state.forceReprocess = true;
+      };
+
+      sourceVideo.onseeked = () => {
+        state.forceReprocess = true;
+      };
+
+      e.target.value = '';
+    });
+
+    function updatePlayPauseUI() {
+      if (sourceVideo.paused) {
+        playPauseIcon.textContent = '▶';
+        playPauseText.textContent = '再生';
+      } else {
+        playPauseIcon.textContent = '⏸';
+        playPauseText.textContent = '一時停止';
+      }
+    }
+
+    playPauseBtn.addEventListener('click', () => {
+      if (state.mode !== 'video') return;
+      if (sourceVideo.paused) sourceVideo.play();
+      else sourceVideo.pause();
+      updatePlayPauseUI();
+    });
+    sourceVideo.addEventListener('play', updatePlayPauseUI);
+    sourceVideo.addEventListener('pause', updatePlayPauseUI);
+    sourceVideo.addEventListener('ended', updatePlayPauseUI);
+
+    stepBackBtn.addEventListener('click', () => {
+      if (state.mode !== 'video') return;
+      sourceVideo.pause();
+      state.trailHistory = [];
+      sourceVideo.currentTime = Math.max(0, sourceVideo.currentTime - 0.05);
+      currentTimeLabel.textContent = `${sourceVideo.currentTime.toFixed(2)}s`;
+      seekBar.value = sourceVideo.currentTime;
+      state.forceReprocess = true;
+    });
+
+    stepForwardBtn.addEventListener('click', () => {
+      if (state.mode !== 'video') return;
+      sourceVideo.pause();
+      sourceVideo.currentTime = Math.min(sourceVideo.duration || 0, sourceVideo.currentTime + 0.05);
+      currentTimeLabel.textContent = `${sourceVideo.currentTime.toFixed(2)}s`;
+      seekBar.value = sourceVideo.currentTime;
+      state.forceReprocess = true;
+    });
+
+    seekBar.addEventListener('input', () => {
+      if (state.mode !== 'video') return;
+      state.trailHistory = [];
+      sourceVideo.currentTime = parseFloat(seekBar.value);
+      currentTimeLabel.textContent = `${sourceVideo.currentTime.toFixed(2)}s`;
+      state.forceReprocess = true;
+    });
+
+    speedBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sourceVideo.playbackRate = parseFloat(btn.dataset.speed);
+        speedBtns.forEach((b) => {
+          b.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+        });
+        btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white shadow-sm transition';
+      });
+    });
+
+    // =========================================================================
+    // 1. 個別ポイント表示（単体マーカー）UI制御
+    // =========================================================================
+    function syncPointBtnsUI() {
+      pointBtns.forEach((btn) => {
+        const key = btn.dataset.point;
+        const active = state.pointNodes.has(key);
+        const fullW = key === 'head' ? 'w-full ' : '';
+        if (active) {
+          btn.className = `point-btn ${fullW}py-2 rounded-xl bg-emerald-500/25 text-emerald-200 border border-emerald-400 text-xs font-bold transition active:scale-95`;
+        } else {
+          btn.className = `point-btn ${fullW}py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95`;
+        }
+      });
+    }
+
+    pointBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.point;
+        if (state.pointNodes.has(key)) state.pointNodes.delete(key);
+        else state.pointNodes.add(key);
+        state.trailHistory = [];
+        syncPointBtnsUI();
+        state.forceReprocess = true;
+      });
+    });
+
+    btnClearPoints.addEventListener('click', () => {
+      state.pointNodes.clear();
+      state.trailHistory = [];
+      syncPointBtnsUI();
+      state.forceReprocess = true;
+    });
+
+    // =========================================================================
+    // 2. 横ライン表示 ＆ 角度表示チェックボックス
+    // =========================================================================
+    Object.entries(partCheckboxes).forEach(([key, el]) => {
+      el.addEventListener('change', (e) => {
+        state.showParts[key] = e.target.checked;
+        state.trailHistory = [];
+        state.forceReprocess = true;
+      });
+    });
+
+    toggleAngles.addEventListener('change', (e) => {
+      state.showAngles = e.target.checked;
+      state.forceReprocess = true;
+    });
+
+    // =========================================================================
+    // 3. カスタム「ラインをつなぐ」UI制御
+    // =========================================================================
+    function renderCustomChainTags() {
+      customChainDisplay.innerHTML = '';
+      if (state.customNodes.length === 0) {
+        const span = document.createElement('span');
+        span.className = 'text-slate-500 text-[11px]';
+        span.textContent = '下の部位ボタンを繋ぎたい順にタップしてください';
+        customChainDisplay.appendChild(span);
+        return;
+      }
+      state.customNodes.forEach((key, idx) => {
+        const badge = document.createElement('span');
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/20 text-orange-200 border border-orange-500/40 font-bold text-[11px]';
+        badge.textContent = `${idx + 1}. ${NODE_LABELS[key] || key}`;
+        customChainDisplay.appendChild(badge);
+
+        if (idx < state.customNodes.length - 1) {
+          const arrow = document.createElement('span');
+          arrow.className = 'text-slate-500 font-bold text-[10px]';
+          arrow.textContent = '→';
+          customChainDisplay.appendChild(arrow);
+        }
+      });
+    }
+
+    nodeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.node;
+        if (state.customNodes[state.customNodes.length - 1] === key) return;
+        state.customNodes.push(key);
+        state.trailHistory = [];
+        renderCustomChainTags();
+        state.forceReprocess = true;
+      });
+    });
+
+    btnUndoNode.addEventListener('click', () => {
+      state.customNodes.pop();
+      state.trailHistory = [];
+      renderCustomChainTags();
+      state.forceReprocess = true;
+    });
+
+    btnClearNodes.addEventListener('click', () => {
+      state.customNodes = [];
+      state.trailHistory = [];
+      renderCustomChainTags();
+      state.forceReprocess = true;
+    });
+
+    // =========================================================================
+    // 5. 道具追尾UI制御
+    // =========================================================================
     function syncEquipUI() {
       equipBtns.forEach((b) => {
         const active = b.dataset.equip === state.equipType;
@@ -719,7 +1233,6 @@
 
     anchorBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        // 同じボタンを再タップした場合は未選択（解除）にする
         state.equipAnchor = state.equipAnchor === btn.dataset.anchor ? null : btn.dataset.anchor;
         state.trailHistory = [];
         syncEquipUI();
@@ -752,7 +1265,6 @@
         showBanner('info', '先にスタートしてください', 'カメラまたは動画でスタートしてから、右上の「⚙ 設定」→「映像から色を登録」を押すと、映像上の道具・ボールをタップして色登録できます。');
         return;
       }
-      // 映像画面へ切り替えてスポイトモードを開始
       setStageView(true);
       setEyedropperMode(true);
     });
@@ -813,7 +1325,9 @@
       showStageToast('追尾色を登録しました！');
     });
 
-    // 残影コントロール
+    // =========================================================================
+    // 4. 残影コントロール
+    // =========================================================================
     function updateTrailDuration(val) {
       const clamped = Math.round(Math.min(3.0, Math.max(0.0, val)) * 10) / 10;
       state.trailDurationSec = clamped;
@@ -881,7 +1395,6 @@
       };
     }
 
-    // ランドマーク配列から13部位の正規化座標（0〜1）を抽出
     function extractBodyNodesNorm(landmarks) {
       if (!landmarks || landmarks.length < 33) return null;
       const visMin = 0.35;
@@ -891,7 +1404,6 @@
         return { x: lm.x, y: lm.y };
       };
 
-      // 手の平中心：手首・小指・人差し指の中点
       const calcPalm = (wristIdx, pinkyIdx, indexIdx) => {
         const w = getLm(wristIdx);
         if (!w) return null;
@@ -906,7 +1418,6 @@
         };
       };
 
-      // 頭の中心：両耳と鼻の平均（横向きでも安定）
       const calcHead = () => {
         const pts = [getLm(0), getLm(7), getLm(8)].filter(Boolean);
         if (pts.length === 0) return null;
@@ -928,12 +1439,10 @@
       };
     }
 
-    // 道具の接続基準点（左・右・中央・未選択）の正規化座標
     function getEquipAnchorNorm(nodesNorm) {
       if (!nodesNorm || !state.equipAnchor) return null;
       if (state.equipAnchor === 'left') return nodesNorm.l_palm;
       if (state.equipAnchor === 'right') return nodesNorm.r_palm;
-      // 中央（両手の平の中点、片方しか見えない場合は見える方）
       if (nodesNorm.l_palm && nodesNorm.r_palm) {
         return {
           x: (nodesNorm.l_palm.x + nodesNorm.r_palm.x) / 2,
@@ -992,7 +1501,6 @@
           const ds = Math.abs(hsv.s - target.s);
           const dv = Math.abs(hsv.v - target.v);
 
-          // 無彩色（白・黒・銀のクラブ等）をスポイトした場合も追尾できるよう低彩度許容
           const satOk = target.s < 20 ? (hsv.s <= target.s + sTol) : (ds <= sTol && hsv.s >= 15);
           const hueOk = target.s < 20 ? true : (dh <= hTol);
 
@@ -1007,7 +1515,6 @@
               if (state.equipType === 'ball') {
                 weight = distFromAnchor < 0.30 ? 5.5 * (1 - distFromAnchor / 0.35) : 0.25;
               } else {
-                // クラブ・バット・ラケットは手の周囲（半径0.65以内）を優先探索
                 if (distFromAnchor > 0.65) continue;
                 weight = 1.0;
               }
@@ -1027,7 +1534,6 @@
       const cy = sumY / totalWeight;
       const approxRadius = Math.min(0.11, Math.max(0.03, Math.sqrt((matchedPoints.length * 4) / Math.PI) / w));
 
-      // クラブ・バット・ラケット用：基準手から最も遠い方向（上位15%ピクセルの重心）を先端として算出
       let tipX = cx;
       let tipY = cy;
       if (state.equipType !== 'ball' && anchorNormPos) {
@@ -1044,7 +1550,6 @@
 
       const rawResult = { x: cx, y: cy, radius: approxRadius, tipX, tipY };
 
-      // スムージングでチラつきを抑制
       if (state.lastEquipData) {
         const s = 0.48;
         return {
@@ -1121,7 +1626,6 @@
       ctx.save();
       ctx.globalAlpha = alpha;
       const r = isTrail ? 4 : 9;
-      // 十字ターゲットマーク
       if (!isTrail) {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2;
@@ -1138,7 +1642,6 @@
         ctx.lineWidth = 2.5;
         ctx.stroke();
       }
-      // 中心点
       ctx.beginPath();
       ctx.arc(p.x, p.y, isTrail ? 3.5 : 4.5, 0, Math.PI * 2);
       ctx.fillStyle = color;
@@ -1163,7 +1666,6 @@
       ctx.restore();
     }
 
-    // 道具の描画（ボール・ゴルフクラブ・バット・ラケット）
     function drawEquipment(anchorPt, equipData, videoRect, alpha = 1.0, isTrail = false) {
       if (!equipData || state.equipType === 'none') return;
 
@@ -1192,8 +1694,6 @@
         return;
       }
 
-      // クラブ・バット・ラケットは基準手（anchorPt）から先端（tipPt）へ描画
-      // 基準手が未選択の場合は検出された中心点のみ表示
       if (!anchorPt) {
         drawPoint(centerPt, '#38bdf8', isTrail ? 4 : 6.5, alpha);
         return;
@@ -1208,9 +1708,7 @@
       ctx.globalAlpha = alpha;
 
       if (state.equipType === 'golf') {
-        // シャフト
         drawLine(anchorPt, tipPt, '#e2e8f0', isTrail ? 2.5 : 4, alpha);
-        // L字型クラブヘッド
         ctx.save();
         ctx.translate(tipPt.x, tipPt.y);
         ctx.rotate(angle);
@@ -1223,7 +1721,6 @@
         if (!isTrail) ctx.stroke();
         ctx.restore();
       } else if (state.equipType === 'bat') {
-        // テーパー形状の太いバレル
         ctx.save();
         ctx.translate(anchorPt.x, anchorPt.y);
         ctx.rotate(angle);
@@ -1240,7 +1737,6 @@
         if (!isTrail) ctx.stroke();
         ctx.restore();
       } else if (state.equipType === 'racket') {
-        // シャフト（手元から先端の60%まで）
         const neckX = anchorPt.x + dx * 0.55;
         const neckY = anchorPt.y + dy * 0.55;
         const headCenterX = anchorPt.x + dx * 0.82;
@@ -1250,7 +1746,6 @@
 
         drawLine(anchorPt, { x: neckX, y: neckY }, '#22d3ee', isTrail ? 2.5 : 4.5, alpha);
 
-        // 楕円フレーム＋簡易ガット
         ctx.save();
         ctx.translate(headCenterX, headCenterY);
         ctx.rotate(angle);
@@ -1274,7 +1769,6 @@
       ctx.restore();
     }
 
-    // 1フレーム分の描画（現在フレーム＆残影共通）
     function drawFrame(landmarks, equipData, videoRect, alpha = 1.0, isTrail = false) {
       const target = state.trailTarget;
       const shouldDrawBody = !isTrail || target === 'all' || target === 'body_only';
@@ -1318,7 +1812,7 @@
         }
       }
 
-      // 2. 個別ポイント表示（頭・左右12部位の単体ターゲットマーカー）
+      // 2. 個別ポイント表示
       if (shouldDrawPoints && nodesNorm && state.pointNodes.size > 0) {
         for (const key of state.pointNodes) {
           const pt = nodesCanvas[key];
@@ -1328,7 +1822,7 @@
         }
       }
 
-      // 3. カスタムライン（選んだ順にオレンジ色の太線で接続＋途中頂点の角度表示）
+      // 3. カスタムライン
       if (shouldDrawCustom && nodesNorm && state.customNodes.length > 0) {
         const chainPts = state.customNodes.map((key) => ({ key, pt: nodesCanvas[key] }));
 
@@ -1345,7 +1839,6 @@
           if (!cur) continue;
           drawPoint(cur, '#fb923c', isTrail ? 4 : 7.5, alpha);
 
-          // 途中頂点の角度を計算・表示
           if (!isTrail && state.showAngles && i > 0 && i < chainPts.length - 1) {
             const prev = chainPts[i - 1].pt;
             const nxt = chainPts[i + 1].pt;
@@ -1360,7 +1853,7 @@
         }
       }
 
-      // 3. 道具・ボールの描画
+      // 4. 道具・ボール描画
       if (shouldDrawEquip && equipData) {
         const anchorNorm = getEquipAnchorNorm(nodesNorm);
         const anchorPt = anchorNorm ? toCanvasPoint(anchorNorm.x, anchorNorm.y, videoRect) : null;
@@ -1378,7 +1871,6 @@
       const now = performance.now();
       const durationMs = state.trailDurationSec * 1000;
 
-      // 残影（トレイル）描画
       if (durationMs > 0 && state.trailHistory.length > 0) {
         state.trailHistory = state.trailHistory.filter((item) => now - item.time <= durationMs);
         for (const item of state.trailHistory) {
@@ -1389,7 +1881,6 @@
         }
       }
 
-      // 最新フレーム描画
       drawFrame(state.lastPoseResult, state.lastEquipData, videoRect, 1.0, false);
     }
 
