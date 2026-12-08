@@ -4,18 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>マルチフォームチェッカー</title>
-  <meta name="description" content="iPadやPCのブラウザだけであらゆるスポーツのフォームをリアルタイム解析。AI骨格検出で個別ポイント・横ライン・カスタムライン・残影・道具追尾を可視化します。" />
+  <meta name="description" content="iPadやPCのブラウザだけであらゆるスポーツのフォームをリアルタイム解析。棒人間をタップしてポイント・ライン・道具・残影を直感的に設定できる無料Webアプリ。" />
 
   <!-- OGP メタタグ -->
   <meta property="og:title" content="マルチフォームチェッカー" />
-  <meta property="og:description" content="AI骨格検出と残影・道具追尾でバスケ・ゴルフ・野球・テニス等のフォームを可視化する無料Webアプリ。" />
+  <meta property="og:description" content="棒人間をタップして見たいラインや道具を選ぶだけ。AI骨格検出と残影でバスケ・ゴルフ・野球・テニス等のフォームを可視化します。" />
   <meta property="og:type" content="website" />
 
   <!-- iPad / iPhone ホーム画面追加（PWA風フルスクリーン）対応 -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="マルチフォームチェッカー" />
+  <meta name="apple-mobile-web-app-title" content="マルチフォーム" />
   <meta name="theme-color" content="#020617" />
 
   <!-- SVG ファビコン ＆ アプリアイコン -->
@@ -75,6 +75,22 @@
       gap: 6px !important;
       z-index: 45 !important;
     }
+
+    /* 棒人間SVGインタラクション */
+    .joint-group {
+      cursor: pointer;
+    }
+    .joint-group:hover .joint-ring {
+      stroke: #fb923c;
+      stroke-width: 3;
+    }
+    .drawn-line-hit {
+      cursor: pointer;
+    }
+    .drawn-line-hit:hover + .drawn-line-vis {
+      filter: drop-shadow(0 0 6px #ffffff);
+      opacity: 0.85;
+    }
   </style>
 </head>
 <body class="bg-[#0b1120] text-slate-100 min-h-screen flex flex-col selection:bg-orange-500/30">
@@ -82,7 +98,6 @@
   <!-- ヘッダー（ホーム/設定画面のみ表示） -->
   <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-      <!-- タイトル -->
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -96,18 +111,17 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
             マルチフォームチェッカー
           </h1>
-          <p class="text-[11px] text-slate-400">AI骨格検出 ＆ カスタムライン・残影・道具追尾</p>
+          <p class="text-[11px] text-slate-400">棒人間をタップして直感的にフォーム解析</p>
         </div>
       </div>
 
-      <!-- ステータス・ガイドボタン -->
       <div class="flex items-center gap-2">
         <div id="aiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
           <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="aiStatusText">AI準備中...</span>
         </div>
 
-        <button id="openGuideBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs transition flex items-center gap-1" aria-label="使い方ガイド" title="使い方ガイド">
+        <button id="openGuideBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs transition flex items-center gap-1" aria-label="使い方ガイド">
           <span>？</span>
           <span class="hidden sm:inline">使い方</span>
         </button>
@@ -116,7 +130,7 @@
   </header>
 
   <!-- ======================================================================= -->
-  <!-- ホーム画面（設定画面：カメラ映像枠なし） -->
+  <!-- ホーム画面（棒人間タップ設定画面） -->
   <!-- ======================================================================= -->
   <main id="homeSetupView" class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-5 pb-20 flex flex-col gap-4">
 
@@ -127,326 +141,246 @@
         <p id="bannerTitle" class="font-bold"></p>
         <p id="bannerBody" class="text-xs sm:text-sm mt-0.5 leading-relaxed opacity-90"></p>
       </div>
-      <button id="closeBannerBtn" class="p-1 rounded-lg hover:bg-white/10 text-current" aria-label="閉じる">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 6L6 18M6 6l12 12"></path>
-        </svg>
-      </button>
+      <button id="closeBannerBtn" class="p-1 rounded-lg hover:bg-white/10 text-current" aria-label="閉じる">✕</button>
     </div>
 
-    <!-- かんたん3ステップ説明 ＆ スタートカード -->
-    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800/80 rounded-2xl p-4 sm:p-6 border border-slate-700/80 shadow-xl flex flex-col gap-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base sm:text-xl font-extrabold text-white">見たいポイントやラインを選んで、すぐにフォームチェック</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-            下のパネルで「個別ポイント」「横ライン」「つなぐライン」「残影・道具」を自由に設定し、スタートを押すと全画面の映像解析が始まります。
-          </p>
-        </div>
+    <!-- 映像起動済みの場合に表示される「映像画面に戻る」バー -->
+    <div id="resumeBar" class="hidden bg-emerald-500/15 border border-emerald-500/40 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-200">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="resumeStatusText">映像が準備されています</span>
       </div>
-
-      <!-- 3ステップガイド -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-extrabold flex items-center justify-center shrink-0">1</span>
-          <div>
-            <p class="font-bold text-slate-100">表示したい項目を選ぶ</p>
-            <p class="text-slate-400 mt-0.5 leading-relaxed">下の1〜5のパネルでポイントやライン、残影・道具を設定します。</p>
-          </div>
-        </div>
-        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40 font-extrabold flex items-center justify-center shrink-0">2</span>
-          <div>
-            <p class="font-bold text-slate-100">カメラ・動画でスタート</p>
-            <p class="text-slate-400 mt-0.5 leading-relaxed">スタートすると映像だけの見やすい全画面になります。</p>
-          </div>
-        </div>
-        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-extrabold flex items-center justify-center shrink-0">3</span>
-          <div>
-            <p class="font-bold text-slate-100">「⚙ 設定」でいつでも変更</p>
-            <p class="text-slate-400 mt-0.5 leading-relaxed">映像画面の右上「設定」からいつでもこの画面に戻れます。</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 映像起動済みの場合に表示される「映像画面に戻る」バー -->
-      <div id="resumeBar" class="hidden bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-200">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="resumeStatusText">映像が準備されています</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="resumeStageBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition">
-            ▶ 映像画面に戻る
-          </button>
-          <button id="stopMediaHomeBtn" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-rose-200 border border-rose-500/40 font-bold text-xs transition">
-            ⏹ 終了
-          </button>
-        </div>
-      </div>
-
-      <!-- メインスタートボタン群 -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-        <button id="startCameraBtn" class="py-3.5 px-5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-orange-500/25 transition flex items-center justify-center gap-2">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M23 7l-7 5 7 5V7z"></path>
-            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-          </svg>
-          カメラでスタート
+      <div class="flex items-center gap-2">
+        <button id="resumeStageBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition">
+          ▶ 映像画面に戻る
         </button>
-
-        <label for="videoFileInput" class="cursor-pointer py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-white border border-slate-600 font-extrabold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
-          <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
-          動画を選んでスタート
-        </label>
-        <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
+        <button id="stopMediaHomeBtn" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-rose-200 border border-rose-500/40 font-bold text-xs transition">
+          ⏹ 終了
+        </button>
       </div>
+    </div>
 
-      <!-- カメラ事前設定 ＆ プライバシー安心表記 -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-slate-400 font-bold">カメラ設定:</span>
-          <button id="homeSwitchCameraBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold transition">
-            🔄 向き: <span id="homeCameraFacingLabel">イン</span>
-          </button>
-          <button id="homeMirrorToggleBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 font-bold transition">
-            🪞 鏡像: <span id="homeMirrorStateLabel">ON</span>
+    <!-- メイン設定エリア：左＝棒人間SVG、右＝点数・道具・残影コントロール -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- 左カラム：棒人間インタラクティブ図 -->
+      <div class="lg:col-span-6 bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-xl flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">1. 棒人間の〇をタップして設定</h2>
+            <p id="figureInstruction" class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+              右で点数を選んでから、つなぎたい〇をタップ（既存の点・線は再タップで削除）
+            </p>
+          </div>
+          <!-- 正面／背面 切替ボタン -->
+          <button id="toggleFacingViewBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-cyan-300 border border-slate-700 text-xs font-bold transition shrink-0 flex items-center gap-1" title="撮影する向きに合わせて表示を切り替え">
+            🔄 <span id="facingViewLabel">正面</span>
           </button>
         </div>
-        <p class="text-[11px] text-slate-400">
-          ※映像は端末内のみで処理され、外部に送信・保存されません。
-        </p>
+
+        <!-- 作成中ステータス表示バー -->
+        <div id="buildingStatusBar" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="buildingModeBadge" class="px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40 font-extrabold shrink-0">2点ライン</span>
+            <span id="buildingProgressText" class="text-slate-300 truncate">1点目の〇をタップしてください</span>
+          </div>
+          <button id="cancelBuildingBtn" class="hidden px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold shrink-0">取消</button>
+        </div>
+
+        <!-- 棒人間 SVG ステージ -->
+        <div class="relative w-full bg-slate-950/90 rounded-2xl border border-slate-800/90 overflow-hidden flex items-center justify-center p-2">
+          <svg id="stickFigureSvg" viewBox="0 0 320 410" class="w-full max-w-[330px] h-auto select-none touch-manipulation">
+            <!-- 左右のガイド文字 -->
+            <text id="svgLeftGuide" x="26" y="42" fill="#475569" font-size="14" font-weight="800" text-anchor="middle">右</text>
+            <text id="svgRightGuide" x="294" y="42" fill="#475569" font-size="14" font-weight="800" text-anchor="middle">左</text>
+            <text id="svgViewSubGuide" x="160" y="22" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">正面ビュー（本人の左右を自動認識）</text>
+
+            <!-- 棒人間の骨格ベース（JSで向きに合わせて描画） -->
+            <g id="svgSkeletonLayer"></g>
+            <!-- 道具イラストレイヤー -->
+            <g id="svgEquipmentLayer"></g>
+            <!-- 確定済みライン＆ポイントレイヤー -->
+            <g id="svgDrawnLayer"></g>
+            <!-- 作成中ラインレイヤー -->
+            <g id="svgPendingLayer"></g>
+            <!-- 13部位のタップ可能な〇レイヤー -->
+            <g id="svgJointsLayer"></g>
+          </svg>
+        </div>
+
+        <!-- 設定済みアイテムのタグ一覧 ＆ やり直しボタン -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-400">設定中のポイント・ライン（タップで削除）</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btnUndoItem" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 text-[11px] font-bold transition">1つ戻す</button>
+              <button id="btnClearItems" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 text-rose-300 border border-rose-500/30 text-[11px] font-bold transition">すべてクリア</button>
+            </div>
+          </div>
+          <div id="configuredItemsList" class="min-h-[38px] p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap gap-1.5 items-center text-xs">
+            <span class="text-slate-500 text-[11px]">まだ設定されていません</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右カラム：点数選択・道具選択・残影・スタート -->
+      <div class="lg:col-span-6 flex flex-col gap-4">
+
+        <!-- A. つなぐ点数モード選択 -->
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-md flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white">2. つなぐポイント数を選ぶ</h2>
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 cursor-pointer">
+              <input id="toggleAngles" type="checkbox" checked class="accent-emerald-400" />
+              角度を表示
+            </label>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            選んだ点数だけ棒人間の〇をタップすると自動で色を変えてラインになります。続けて次のラインも引けます（1点＝点マーカー）。
+          </p>
+
+          <!-- 点数ボタン群 -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button data-pts="1" class="pts-mode-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition active:scale-95">
+              1点<span class="block text-[10px] font-normal opacity-80">ポイント</span>
+            </button>
+            <button data-pts="2" class="pts-mode-btn py-2.5 rounded-xl bg-orange-500 text-white border border-orange-400 text-xs font-extrabold shadow-sm transition active:scale-95">
+              2点<span class="block text-[10px] font-normal opacity-90">直線</span>
+            </button>
+            <button data-pts="3" class="pts-mode-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition active:scale-95">
+              3点<span class="block text-[10px] font-normal opacity-80">角度つき</span>
+            </button>
+            <button data-pts="4" class="pts-mode-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition active:scale-95">
+              4点<span class="block text-[10px] font-normal opacity-80">連続線</span>
+            </button>
+          </div>
+
+          <!-- 〇点（自由入力） -->
+          <div class="flex items-center gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
+            <button id="customPtsBtn" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition shrink-0">
+              自由入力モード
+            </button>
+            <input id="customPtsInput" type="number" min="1" max="13" value="5" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center text-sm font-extrabold text-orange-400 focus:outline-none focus:border-orange-500" />
+            <span class="text-xs font-bold text-slate-300">点つなぐ（1〜13）</span>
+          </div>
+        </div>
+
+        <!-- B. 道具・ボール設定 -->
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-md flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white">3. 道具・ボールを持たせる（任意）</h2>
+            <span id="equipStatusLabel" class="text-[11px] font-bold text-slate-400">未選択</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            道具を選んで「右手」または「左手」を選ぶと棒人間が持ちます。<strong class="text-slate-300">ゴルフ・バットは右／左利きとして両手持ち</strong>になります。
+          </p>
+
+          <!-- 道具の種類 -->
+          <div class="grid grid-cols-5 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button data-equip="none" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold bg-orange-500 text-white shadow-sm transition">なし</button>
+            <button data-equip="ball" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">🏀 ボール</button>
+            <button data-equip="racket" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">🎾 ラケット</button>
+            <button data-equip="golf" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">⛳ ゴルフ</button>
+            <button data-equip="bat" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">⚾ バット</button>
+          </div>
+
+          <!-- 持ち手（右手／左手） -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-hand="right" class="hand-btn py-2.5 rounded-xl bg-slate-950 text-slate-400 hover:text-white border border-slate-800 text-xs font-bold transition active:scale-95">
+              右手 <span id="rightHandSub" class="text-[10px] opacity-80"></span>
+            </button>
+            <button data-hand="left" class="hand-btn py-2.5 rounded-xl bg-slate-950 text-slate-400 hover:text-white border border-slate-800 text-xs font-bold transition active:scale-95">
+              左手 <span id="leftHandSub" class="text-[10px] opacity-80"></span>
+            </button>
+          </div>
+
+          <!-- 色スポイト ＆ 感度（道具選択時のみ展開） -->
+          <div id="equipColorPanel" class="hidden pt-2 border-t border-slate-800 flex flex-col gap-2.5">
+            <div class="flex items-center gap-2">
+              <button id="eyedropperBtn" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/30 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                💧 <span id="eyedropperBtnText">映像から道具の色を登録（スポイト）</span>
+              </button>
+              <div id="equipColorSwatch" class="w-8 h-8 rounded-lg border-2 border-slate-600 shrink-0" style="background-color: #d96b27;" title="追尾ターゲット色"></div>
+              <button id="resetColorBtn" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold transition shrink-0">初期化</button>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="font-bold text-slate-300">色認識の広さ</span>
+                <span id="sensitivityValue" class="font-mono font-bold text-orange-400">標準 (50)</span>
+              </div>
+              <input id="equipSensitivitySlider" type="range" min="15" max="90" value="50" class="w-full h-2 bg-slate-700 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- C. 動きの残影（トレイル） -->
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-md flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white">4. 動きの残影（トレイル）</h2>
+            <span id="trailDurationBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+              0.0秒 (OFF)
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="trailMinusBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs transition shrink-0">-0.1秒</button>
+            <input id="trailSlider" type="range" min="0" max="3.0" step="0.1" value="0" class="flex-1 h-2 bg-slate-700 rounded-lg cursor-pointer" />
+            <button id="trailPlusBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs transition shrink-0">+0.1秒</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="trailTargetSelect" class="text-[11px] font-bold text-slate-400 shrink-0">残影対象:</label>
+            <select id="trailTargetSelect" class="flex-1 bg-slate-950 text-slate-200 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-orange-500">
+              <option value="all">すべて（ポイント・ライン＋道具）</option>
+              <option value="lines_only">ポイント・ラインのみ</option>
+              <option value="equip_only">道具の軌道のみ</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- D. スタートアクションカード -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800/90 rounded-2xl p-4 border border-slate-700 shadow-xl flex flex-col gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="startCameraBtn" class="py-3.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-orange-500/25 transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M23 7l-7 5 7 5V7z"></path>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+              カメラでスタート
+            </button>
+
+            <label for="videoFileInput" class="cursor-pointer py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-white border border-slate-600 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              動画を選んでスタート
+            </label>
+            <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs">
+            <div class="flex items-center gap-1.5">
+              <button id="homeSwitchCameraBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold transition">
+                🔄 向き: <span id="homeCameraFacingLabel">イン</span>
+              </button>
+              <button id="homeMirrorToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 font-bold transition">
+                🪞 鏡像: <span id="homeMirrorStateLabel">ON</span>
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400">※映像は端末内のみで処理され外部送信されません</p>
+          </div>
+        </div>
+
       </div>
     </section>
-
-    <!-- 詳細設定パネル（2カラムグリッド） -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-
-      <!-- 1. 個別ポイント表示（単体マーカー） -->
-      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-md flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold text-white">1. 個別ポイント（単体）</h2>
-          <button id="btnClearPoints" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold transition">すべて解除</button>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          タップした部位に単体のターゲットポイントを表示します。頭のブレや特定関節の動きだけを追いたいときに便利です。
-        </p>
-
-        <div class="flex flex-col gap-1.5">
-          <button data-point="head" class="point-btn w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">
-            頭
-          </button>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button data-point="r_shoulder" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右肩</button>
-            <button data-point="l_shoulder" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左肩</button>
-
-            <button data-point="r_elbow" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右肘</button>
-            <button data-point="l_elbow" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左肘</button>
-
-            <button data-point="r_palm" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右手の平</button>
-            <button data-point="l_palm" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左手の平</button>
-
-            <button data-point="r_hip" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右骨盤</button>
-            <button data-point="l_hip" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左骨盤</button>
-
-            <button data-point="r_knee" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右膝</button>
-            <button data-point="l_knee" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左膝</button>
-
-            <button data-point="r_toe" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右つま先</button>
-            <button data-point="l_toe" class="point-btn py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左つま先</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. パーツ別 横ライン表示 -->
-      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-md flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold text-white">2. 横ライン表示（左右ペア）</h2>
-          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 cursor-pointer">
-            <input id="toggleAngles" type="checkbox" checked class="accent-emerald-400" />
-            角度を表示
-          </label>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          チェックを入れた左右の部位を横線でつなぎ、体の傾きをチェックします。
-        </p>
-
-        <div class="grid grid-cols-2 gap-2">
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-slate-700">
-            <input type="checkbox" id="chkShoulder" class="w-4 h-4 accent-cyan-400" />
-            <span class="w-2.5 h-2.5 rounded-full bg-[#22d3ee] shrink-0"></span>
-            <span class="text-xs font-bold text-slate-200">両肩</span>
-          </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-slate-700">
-            <input type="checkbox" id="chkElbow" class="w-4 h-4 accent-violet-400" />
-            <span class="w-2.5 h-2.5 rounded-full bg-[#a78bfa] shrink-0"></span>
-            <span class="text-xs font-bold text-slate-200">両肘</span>
-          </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-slate-700">
-            <input type="checkbox" id="chkPalm" class="w-4 h-4 accent-sky-400" />
-            <span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] shrink-0"></span>
-            <span class="text-xs font-bold text-slate-200">両手の平</span>
-          </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-slate-700">
-            <input type="checkbox" id="chkHip" class="w-4 h-4 accent-green-400" />
-            <span class="w-2.5 h-2.5 rounded-full bg-[#4ade80] shrink-0"></span>
-            <span class="text-xs font-bold text-slate-200">骨盤</span>
-          </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-slate-700">
-            <input type="checkbox" id="chkKnee" class="w-4 h-4 accent-yellow-400" />
-            <span class="w-2.5 h-2.5 rounded-full bg-[#facc15] shrink-0"></span>
-            <span class="text-xs font-bold text-slate-200">両膝</span>
-          </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-slate-700">
-            <input type="checkbox" id="chkToe" class="w-4 h-4 accent-pink-400" />
-            <span class="w-2.5 h-2.5 rounded-full bg-[#f472b6] shrink-0"></span>
-            <span class="text-xs font-bold text-slate-200">両つま先</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- 3. カスタム「ラインをつなぐ」 -->
-      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-md flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold text-white">3. ラインをつなぐ（選んだ順）</h2>
-          <div class="flex gap-1.5">
-            <button id="btnUndoNode" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold transition">1つ戻す</button>
-            <button id="btnClearNodes" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold transition">クリア</button>
-          </div>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          下の部位をタップした順番にオレンジ色の太線でつなぎます。3点以上つなぐと途中の関節角度も自動表示されます。
-        </p>
-
-        <!-- 現在の接続順タグ表示 -->
-        <div id="customChainDisplay" class="min-h-[38px] p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center gap-1.5 text-xs">
-          <span class="text-slate-500 text-[11px]">下の部位ボタンを繋ぎたい順にタップしてください</span>
-        </div>
-
-        <!-- 13部位の選択ボタン -->
-        <div class="flex flex-col gap-1.5">
-          <button data-node="head" class="node-btn w-full py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">
-            頭
-          </button>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button data-node="r_shoulder" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右肩</button>
-            <button data-node="l_shoulder" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左肩</button>
-
-            <button data-node="r_elbow" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右肘</button>
-            <button data-node="l_elbow" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左肘</button>
-
-            <button data-node="r_palm" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右手の平</button>
-            <button data-node="l_palm" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左手の平</button>
-
-            <button data-node="r_hip" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右骨盤</button>
-            <button data-node="l_hip" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左骨盤</button>
-
-            <button data-node="r_knee" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右膝</button>
-            <button data-node="l_knee" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左膝</button>
-
-            <button data-node="r_toe" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">右つま先</button>
-            <button data-node="l_toe" class="node-btn py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 hover:border-orange-500/50 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95">左つま先</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. 動きの残影（トレイル） -->
-      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-md flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold text-white">4. 動きの残影（トレイル）</h2>
-          <span id="trailDurationBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-            0.0秒 (OFF)
-          </span>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          動きの軌跡を0.1秒単位で残します。フォームの流れやスイング軌道を確認したいときは <strong>0.5〜0.8秒</strong> がおすすめです。
-        </p>
-
-        <div class="flex items-center gap-2">
-          <button id="trailMinusBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs transition shrink-0">
-            -0.1秒
-          </button>
-          <input id="trailSlider" type="range" min="0" max="3.0" step="0.1" value="0" class="flex-1 h-2 bg-slate-700 rounded-lg cursor-pointer" />
-          <button id="trailPlusBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs transition shrink-0">
-            +0.1秒
-          </button>
-        </div>
-
-        <div>
-          <label for="trailTargetSelect" class="block text-[11px] font-bold text-slate-400 mb-1.5">残影を残す対象</label>
-          <select id="trailTargetSelect" class="w-full bg-slate-950 text-slate-200 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:border-orange-500">
-            <option value="all">すべて</option>
-            <option value="points_only">個別ポイントのみ</option>
-            <option value="custom_equip">カスタムライン＋道具のみ</option>
-            <option value="equip_only">道具の軌道のみ</option>
-            <option value="body_only">横ライン・個別ポイントのみ</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- 5. 道具追尾設定 -->
-      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-md flex flex-col gap-3 md:col-span-2">
-        <h2 class="text-sm font-extrabold text-white">5. 道具追尾（ボール・クラブ・バット・ラケット）</h2>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          ボール・ゴルフクラブ・バット・ラケットを色で追尾して手元とつなぎます。色が合わない場合はスタート後にスポイトで登録できます。
-        </p>
-
-        <!-- 道具の種類 -->
-        <div>
-          <span class="block text-[11px] font-bold text-slate-400 mb-1.5">道具の種類</span>
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            <button data-equip="none" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold bg-orange-500 text-white shadow-sm transition">なし</button>
-            <button data-equip="ball" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">ボール</button>
-            <button data-equip="golf" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">ゴルフクラブ</button>
-            <button data-equip="bat" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">バット</button>
-            <button data-equip="racket" class="equip-btn py-2 px-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition col-span-2 sm:col-span-1">ラケット</button>
-          </div>
-        </div>
-
-        <!-- 接続基準位置（左/中央/右：未選択可） -->
-        <div>
-          <span class="block text-[11px] font-bold text-slate-400 mb-1.5">つなぐ基準（手の位置・再タップで解除）</span>
-          <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            <button data-anchor="left" class="anchor-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">左（左手）</button>
-            <button data-anchor="center" class="anchor-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">中央（両手）</button>
-            <button data-anchor="right" class="anchor-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">右（右手）</button>
-          </div>
-        </div>
-
-        <!-- 色スポイト ＆ 感度 -->
-        <div class="flex items-center gap-2">
-          <button id="eyedropperBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/30 font-bold text-xs transition flex items-center justify-center gap-1.5">
-            💧 <span id="eyedropperBtnText">映像から色を登録（スポイト）</span>
-          </button>
-          <div id="equipColorSwatch" class="w-9 h-9 rounded-xl border-2 border-slate-600 shrink-0" style="background-color: #d96b27;" title="追尾ターゲット色"></div>
-          <button id="resetColorBtn" class="px-2.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold transition shrink-0">
-            初期化
-          </button>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between text-xs mb-1">
-            <span class="font-bold text-slate-300">色認識の広さ</span>
-            <span id="sensitivityValue" class="font-mono font-bold text-orange-400">標準 (50)</span>
-          </div>
-          <input id="equipSensitivitySlider" type="range" min="15" max="90" value="50" class="w-full h-2 bg-slate-700 rounded-lg cursor-pointer" />
-        </div>
-      </div>
-
-    </div>
   </main>
 
   <!-- ======================================================================= -->
   <!-- 映像画面（スタート後に全画面表示されるビュー） -->
   <!-- ======================================================================= -->
   <section id="stageView" class="hidden fixed inset-0 z-40 bg-black flex-col w-screen h-[100dvh]">
-
-    <!-- 映像＆Canvasステージ -->
     <div id="stageContainer" class="relative flex-1 min-h-0 w-full bg-black overflow-hidden flex items-center justify-center select-none">
       <video id="sourceVideo" class="w-full h-full object-contain" playsinline webkit-playsinline muted autoplay></video>
       <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full pointer-events-auto"></canvas>
@@ -473,12 +407,11 @@
         <button id="cancelEyedropperStageBtn" class="ml-1 px-2 py-0.5 rounded-full bg-black/25 hover:bg-black/40 text-white text-xs">キャンセル</button>
       </div>
 
-      <!-- 映像画面用トースト通知（スポイト完了など） -->
-      <div id="stageToast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-600/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-2xl backdrop-blur-md pointer-events-none whitespace-nowrap">
-      </div>
+      <!-- 映像画面用トースト通知 -->
+      <div id="stageToast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-600/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-2xl backdrop-blur-md pointer-events-none whitespace-nowrap"></div>
     </div>
 
-    <!-- 動画再生コントロールバー（動画読み込み時のみ映像画面の下部に表示） -->
+    <!-- 動画再生コントロールバー（動画読み込み時のみ表示） -->
     <div id="videoControls" class="hidden bg-slate-900 p-3.5 border-t border-slate-800 flex flex-col gap-2.5">
       <div class="flex items-center gap-3">
         <span id="currentTimeLabel" class="text-xs font-mono text-slate-300 w-12 text-right">0.00s</span>
@@ -488,14 +421,14 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <button id="stepBackBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition" title="0.05秒戻す">
+          <button id="stepBackBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition">
             ⏪ -0.05s
           </button>
           <button id="playPauseBtn" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5 min-w-[100px] justify-center shadow-sm">
             <span id="playPauseIcon">▶</span>
             <span id="playPauseText">再生</span>
           </button>
-          <button id="stepForwardBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition" title="0.05秒進める">
+          <button id="stepForwardBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition">
             +0.05s ⏩
           </button>
         </div>
@@ -531,20 +464,16 @@
       </div>
       <div class="space-y-3 text-xs sm:text-sm leading-relaxed">
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
-          <h3 class="font-bold text-emerald-400 mb-1">1. 個別ポイント ＆ 2. 横ライン表示</h3>
-          <p class="text-slate-300">単体で選んだ部位（頭や各関節）のターゲット表示と、左右ペアを結ぶ横ライン（傾き角度つき）を自由にON/OFFできます。</p>
+          <h3 class="font-bold text-orange-400 mb-1">1. 棒人間をタップしてラインを作る</h3>
+          <p class="text-slate-300">「1点・2点・3点・4点・自由入力」から点数を選び、棒人間の〇を順にタップすると自動で色を変えてラインが引かれます。続けて何本でも追加でき、引いた線や点をもう一度タップすると消せます。</p>
         </div>
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
-          <h3 class="font-bold text-orange-400 mb-1">3. ラインをつなぐ（選んだ順）</h3>
-          <p class="text-slate-300">「右肩 → 右肘 → 右手の平」や「右骨盤 → 右膝 → 右つま先」など、気になる部位をタップした順にオレンジ色のラインで結び、途中の関節角度を自動計測します。</p>
+          <h3 class="font-bold text-cyan-400 mb-1">2. 正面／背面の切替について</h3>
+          <p class="text-slate-300">AIはカメラの向きに関わらず「本人の右手・左手」を自動認識します。後ろから撮影するときは棒人間右上の「🔄 正面／背面」を切り替えると見たまま直感的に設定できます。</p>
         </div>
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
-          <h3 class="font-bold text-cyan-400 mb-1">4. 動きの残影 ＆ 5. 道具追尾</h3>
-          <p class="text-slate-300">残影は0.1秒単位で最大3.0秒まで調整できます。道具（ボール・クラブ・バット・ラケット）を追尾する際は、スタート後に「⚙ 設定」→「映像から色を登録（スポイト）」で映像上の道具をタップすると高精度に追尾します。</p>
-        </div>
-        <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
-          <h3 class="font-bold text-amber-400 mb-1">iPadのホーム画面に追加</h3>
-          <p class="text-slate-300">Safariの共有ボタン（□に↑）から「ホーム画面に追加」を選ぶと、アドレスバーのない全画面アプリとして使えます。</p>
+          <h3 class="font-bold text-emerald-400 mb-1">3. 道具追尾 ＆ 残影</h3>
+          <p class="text-slate-300">ボール・ラケットは選んだ手に、ゴルフ・バットは右利き／左利きの両手持ちとして追尾します。スタート後に「⚙ 設定」→「映像から道具の色を登録」でタップすると高精度に追尾します。</p>
         </div>
       </div>
       <div class="mt-5 flex justify-end">
@@ -559,6 +488,58 @@
   <!-- メインスクリプト -->
   <script type="module">
     import { PoseLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+
+    // =========================================================================
+    // 定数定義
+    // =========================================================================
+    const NODE_LABELS = {
+      head: '頭',
+      r_shoulder: '右肩', l_shoulder: '左肩',
+      r_elbow: '右肘', l_elbow: '左肘',
+      r_palm: '右手の平', l_palm: '左手の平',
+      r_hip: '右骨盤', l_hip: '左骨盤',
+      r_knee: '右膝', l_knee: '左膝',
+      r_toe: '右つま先', l_toe: '左つま先'
+    };
+
+    // 棒人間の13関節座標（正面ビュー基準：左側＝本人の右半身、右側＝本人の左半身）
+    const JOINT_POSITIONS_FRONT = {
+      head:       { x: 160, y: 66 },
+      r_shoulder: { x: 112, y: 122 },
+      l_shoulder: { x: 208, y: 122 },
+      r_elbow:    { x: 74,  y: 178 },
+      l_elbow:    { x: 246, y: 178 },
+      r_palm:     { x: 56,  y: 236 },
+      l_palm:     { x: 264, y: 236 },
+      r_hip:      { x: 128, y: 224 },
+      l_hip:      { x: 192, y: 224 },
+      r_knee:     { x: 116, y: 302 },
+      l_knee:     { x: 204, y: 302 },
+      r_toe:      { x: 102, y: 378 },
+      l_toe:      { x: 218, y: 378 }
+    };
+
+    // ライン・ポイントの自動配色パレット
+    const COLOR_PALETTE = [
+      '#fb923c', // オレンジ
+      '#22d3ee', // シアン
+      '#4ade80', // グリーン
+      '#facc15', // イエロー
+      '#f472b6', // ピンク
+      '#a78bfa', // パープル
+      '#38bdf8', // スカイ
+      '#f87171', // レッド
+      '#34d399', // エメラルド
+      '#fde047'  // レモン
+    ];
+
+    const EQUIP_LABELS = {
+      none: 'なし',
+      ball: 'ボール',
+      racket: 'ラケット',
+      golf: 'ゴルフ',
+      bat: 'バット'
+    };
 
     // =========================================================================
     // DOM要素の取得
@@ -617,27 +598,37 @@
     const durationLabel = document.getElementById('durationLabel');
     const speedBtns = document.querySelectorAll('.speed-btn');
 
+    // 棒人間UI関連
+    const toggleFacingViewBtn = document.getElementById('toggleFacingViewBtn');
+    const facingViewLabel = document.getElementById('facingViewLabel');
+    const svgLeftGuide = document.getElementById('svgLeftGuide');
+    const svgRightGuide = document.getElementById('svgRightGuide');
+    const svgViewSubGuide = document.getElementById('svgViewSubGuide');
+    const svgSkeletonLayer = document.getElementById('svgSkeletonLayer');
+    const svgEquipmentLayer = document.getElementById('svgEquipmentLayer');
+    const svgDrawnLayer = document.getElementById('svgDrawnLayer');
+    const svgPendingLayer = document.getElementById('svgPendingLayer');
+    const svgJointsLayer = document.getElementById('svgJointsLayer');
+
+    const buildingModeBadge = document.getElementById('buildingModeBadge');
+    const buildingProgressText = document.getElementById('buildingProgressText');
+    const cancelBuildingBtn = document.getElementById('cancelBuildingBtn');
+    const configuredItemsList = document.getElementById('configuredItemsList');
+    const btnUndoItem = document.getElementById('btnUndoItem');
+    const btnClearItems = document.getElementById('btnClearItems');
+
     const toggleAngles = document.getElementById('toggleAngles');
-    const partCheckboxes = {
-      shoulder: document.getElementById('chkShoulder'),
-      elbow: document.getElementById('chkElbow'),
-      palm: document.getElementById('chkPalm'),
-      hip: document.getElementById('chkHip'),
-      knee: document.getElementById('chkKnee'),
-      toe: document.getElementById('chkToe')
-    };
+    const ptsModeBtns = document.querySelectorAll('.pts-mode-btn');
+    const customPtsBtn = document.getElementById('customPtsBtn');
+    const customPtsInput = document.getElementById('customPtsInput');
 
-    const pointBtns = document.querySelectorAll('.point-btn');
-    const btnClearPoints = document.getElementById('btnClearPoints');
-
-    const customChainDisplay = document.getElementById('customChainDisplay');
-    const btnUndoNode = document.getElementById('btnUndoNode');
-    const btnClearNodes = document.getElementById('btnClearNodes');
-    const nodeBtns = document.querySelectorAll('.node-btn');
-
+    // 道具UI関連
     const equipBtns = document.querySelectorAll('.equip-btn');
-    const anchorBtns = document.querySelectorAll('.anchor-btn');
-
+    const handBtns = document.querySelectorAll('.hand-btn');
+    const rightHandSub = document.getElementById('rightHandSub');
+    const leftHandSub = document.getElementById('leftHandSub');
+    const equipStatusLabel = document.getElementById('equipStatusLabel');
+    const equipColorPanel = document.getElementById('equipColorPanel');
     const eyedropperBtn = document.getElementById('eyedropperBtn');
     const eyedropperBtnText = document.getElementById('eyedropperBtnText');
     const eyedropperBanner = document.getElementById('eyedropperBanner');
@@ -647,6 +638,7 @@
     const equipSensitivitySlider = document.getElementById('equipSensitivitySlider');
     const sensitivityValue = document.getElementById('sensitivityValue');
 
+    // 残影UI関連
     const trailSlider = document.getElementById('trailSlider');
     const trailMinusBtn = document.getElementById('trailMinusBtn');
     const trailPlusBtn = document.getElementById('trailPlusBtn');
@@ -654,18 +646,8 @@
     const trailTargetSelect = document.getElementById('trailTargetSelect');
 
     // =========================================================================
-    // 定数・状態管理
+    // アプリケーション状態管理
     // =========================================================================
-    const NODE_LABELS = {
-      head: '頭',
-      r_shoulder: '右肩', l_shoulder: '左肩',
-      r_elbow: '右肘', l_elbow: '左肘',
-      r_palm: '右手の平', l_palm: '左手の平',
-      r_hip: '右骨盤', l_hip: '左骨盤',
-      r_knee: '右膝', l_knee: '左膝',
-      r_toe: '右つま先', l_toe: '左つま先'
-    };
-
     const state = {
       poseLandmarker: null,
       isModelReady: false,
@@ -675,29 +657,30 @@
       isMirrored: true,
       isStageOpen: false,
 
-      showParts: {
-        shoulder: false,
-        elbow: false,
-        palm: false,
-        hip: false,
-        knee: false,
-        toe: false
-      },
-      pointNodes: new Set(),  // デフォルト: 未選択
+      // 棒人間設定状態
+      figureView: 'front', // 'front' | 'back'
+      pointCountMode: 2,   // 1〜13（デフォルト: 2点ライン）
+      isCustomPtsMode: false,
+      pendingNodes: [],    // 作成中のノード配列
+      items: [],           // [{ id, nodes: [...], color }]（デフォルト: 未選択）
+      nextColorIdx: 0,
+      nextItemId: 1,
       showAngles: true,
-      customNodes: [],        // デフォルト: 未選択
 
-      equipType: 'none',      // デフォルト: なし
-      equipAnchor: null,      // デフォルト: 未選択（'left' | 'center' | 'right' | null）
+      // 道具設定状態（デフォルト: なし・未選択）
+      equipType: 'none',   // 'none' | 'ball' | 'racket' | 'golf' | 'bat'
+      equipHand: null,     // null | 'right' | 'left'
       equipTargetHSV: { h: 20, s: 70, v: 65 },
       equipSensitivity: 50,
       lastEquipData: null,
       eyedropperMode: false,
 
+      // 残影状態
       trailDurationSec: 0.0,
       trailTarget: 'all',
       trailHistory: [],
 
+      // 再生ループ制御
       rafId: null,
       lastVideoTime: -1,
       lastPoseResult: null,
@@ -731,32 +714,661 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function hideBanner() {
-      errorBanner.classList.add('hidden');
-    }
+    function hideBanner() { errorBanner.classList.add('hidden'); }
     closeBannerBtn.addEventListener('click', hideBanner);
 
     function showStageToast(text) {
       stageToast.textContent = text;
       stageToast.classList.remove('hidden');
       if (state.toastTimer) clearTimeout(state.toastTimer);
-      state.toastTimer = setTimeout(() => {
-        stageToast.classList.add('hidden');
-      }, 2200);
+      state.toastTimer = setTimeout(() => stageToast.classList.add('hidden'), 2200);
     }
 
     // =========================================================================
     // 使い方ガイドモーダル
     // =========================================================================
-    function openGuide() { guideModal.classList.remove('hidden'); }
-    function closeGuide() { guideModal.classList.add('hidden'); }
-
+    const openGuide = () => guideModal.classList.remove('hidden');
+    const closeGuide = () => guideModal.classList.add('hidden');
     openGuideBtn.addEventListener('click', openGuide);
     closeGuideBtn.addEventListener('click', closeGuide);
     closeGuideFooterBtn.addEventListener('click', closeGuide);
-    guideModal.addEventListener('click', (e) => {
-      if (e.target === guideModal) closeGuide();
+    guideModal.addEventListener('click', (e) => { if (e.target === guideModal) closeGuide(); });
+
+    // =========================================================================
+    // 棒人間SVG描画 ＆ インタラクション制御
+    // =========================================================================
+    function getJointPos(key) {
+      const base = JOINT_POSITIONS_FRONT[key];
+      if (!base) return { x: 160, y: 200 };
+      return state.figureView === 'front'
+        ? { x: base.x, y: base.y }
+        : { x: 320 - base.x, y: base.y };
+    }
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    }
+
+    function renderStickFigure() {
+      // ガイド文字の更新
+      if (state.figureView === 'front') {
+        facingViewLabel.textContent = '正面';
+        svgLeftGuide.textContent = '右';
+        svgRightGuide.textContent = '左';
+        svgViewSubGuide.textContent = '正面ビュー（本人の左右を自動認識）';
+      } else {
+        facingViewLabel.textContent = '背面';
+        svgLeftGuide.textContent = '左';
+        svgRightGuide.textContent = '右';
+        svgViewSubGuide.textContent = '背面ビュー（後方撮影向け・左右自動認識）';
+      }
+
+      // 1. 骨格ベースレイヤー
+      svgSkeletonLayer.innerHTML = '';
+      const p = {};
+      Object.keys(JOINT_POSITIONS_FRONT).forEach((k) => { p[k] = getJointPos(k); });
+
+      const neck = { x: 160, y: 102 };
+      const pelvisCenter = { x: 160, y: 224 };
+      const bonePaths = [
+        [p.head, neck],
+        [neck, pelvisCenter],
+        [p.r_shoulder, p.l_shoulder],
+        [p.r_shoulder, p.r_elbow], [p.r_elbow, p.r_palm],
+        [p.l_shoulder, p.l_elbow], [p.l_elbow, p.l_palm],
+        [p.r_hip, p.l_hip],
+        [p.r_hip, p.r_knee], [p.r_knee, p.r_toe],
+        [p.l_hip, p.l_knee], [p.l_knee, p.l_toe]
+      ];
+      bonePaths.forEach(([a, b]) => {
+        svgSkeletonLayer.appendChild(createSvgEl('line', {
+          x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+          stroke: '#334155', 'stroke-width': 6, 'stroke-linecap': 'round'
+        }));
+      });
+
+      // 頭部シルエット（正面は目と口を描いて向きを分かりやすく）
+      svgSkeletonLayer.appendChild(createSvgEl('circle', {
+        cx: p.head.x, cy: p.head.y, r: 24,
+        fill: '#1e293b', stroke: '#475569', 'stroke-width': 3
+      }));
+      if (state.figureView === 'front') {
+        svgSkeletonLayer.appendChild(createSvgEl('circle', { cx: p.head.x - 8, cy: p.head.y - 4, r: 2.3, fill: '#94a3b8' }));
+        svgSkeletonLayer.appendChild(createSvgEl('circle', { cx: p.head.x + 8, cy: p.head.y - 4, r: 2.3, fill: '#94a3b8' }));
+        svgSkeletonLayer.appendChild(createSvgEl('path', {
+          d: `M ${p.head.x - 6} ${p.head.y + 7} Q ${p.head.x} ${p.head.y + 12} ${p.head.x + 6} ${p.head.y + 7}`,
+          fill: 'none', stroke: '#94a3b8', 'stroke-width': 2, 'stroke-linecap': 'round'
+        }));
+      } else {
+        // 後頭部の簡易ライン
+        svgSkeletonLayer.appendChild(createSvgEl('path', {
+          d: `M ${p.head.x - 10} ${p.head.y + 8} Q ${p.head.x} ${p.head.y + 4} ${p.head.x + 10} ${p.head.y + 8}`,
+          fill: 'none', stroke: '#475569', 'stroke-width': 2, 'stroke-linecap': 'round'
+        }));
+      }
+
+      // 2. 道具イラストレイヤー
+      svgEquipmentLayer.innerHTML = '';
+      if (state.equipType !== 'none' && state.equipHand) {
+        const isRight = state.equipHand === 'right';
+        const handPt = isRight ? p.r_palm : p.l_palm;
+        const centerHands = { x: 160, y: 208 };
+        // 画面上での左右方向（正面の右手＝左側(-1)、背面の右手＝右側(+1)）
+        const dirX = (state.figureView === 'front') ? (isRight ? -1 : 1) : (isRight ? 1 : -1);
+
+        if (state.equipType === 'ball') {
+          const bx = handPt.x + dirX * 14;
+          const by = handPt.y - 2;
+          svgEquipmentLayer.appendChild(createSvgEl('circle', {
+            cx: bx, cy: by, r: 16, fill: '#f97316', stroke: '#fde047', 'stroke-width': 2.5
+          }));
+          svgEquipmentLayer.appendChild(createSvgEl('path', {
+            d: `M ${bx - 14} ${by} Q ${bx} ${by - 8} ${bx + 14} ${by} M ${bx} ${by - 15} L ${bx} ${by + 15}`,
+            fill: 'none', stroke: '#7c2d12', 'stroke-width': 1.5
+          }));
+        } else if (state.equipType === 'racket') {
+          const gx = handPt.x;
+          const gy = handPt.y;
+          const tx = gx + dirX * 30;
+          const ty = gy - 44;
+          svgEquipmentLayer.appendChild(createSvgEl('line', {
+            x1: gx, y1: gy, x2: tx, y2: ty,
+            stroke: '#22d3ee', 'stroke-width': 4, 'stroke-linecap': 'round'
+          }));
+          const ang = Math.atan2(ty - gy, tx - gx) * 180 / Math.PI;
+          const headG = createSvgEl('g', { transform: `translate(${tx}, ${ty}) rotate(${ang})` });
+          headG.appendChild(createSvgEl('ellipse', {
+            cx: 12, cy: 0, rx: 16, ry: 11,
+            fill: 'rgba(34, 211, 238, 0.2)', stroke: '#22d3ee', 'stroke-width': 3
+          }));
+          svgEquipmentLayer.appendChild(headG);
+        } else if (state.equipType === 'golf') {
+          // 両手持ち（右利き/左利き）
+          svgEquipmentLayer.appendChild(createSvgEl('line', {
+            x1: p.r_palm.x, y1: p.r_palm.y, x2: centerHands.x, y2: centerHands.y,
+            stroke: '#38bdf8', 'stroke-width': 2.5, 'stroke-dasharray': '4 3', opacity: 0.75
+          }));
+          svgEquipmentLayer.appendChild(createSvgEl('line', {
+            x1: p.l_palm.x, y1: p.l_palm.y, x2: centerHands.x, y2: centerHands.y,
+            stroke: '#38bdf8', 'stroke-width': 2.5, 'stroke-dasharray': '4 3', opacity: 0.75
+          }));
+          const tipX = centerHands.x + dirX * 52;
+          const tipY = centerHands.y + 84;
+          svgEquipmentLayer.appendChild(createSvgEl('line', {
+            x1: centerHands.x, y1: centerHands.y, x2: tipX, y2: tipY,
+            stroke: '#e2e8f0', 'stroke-width': 3.5, 'stroke-linecap': 'round'
+          }));
+          svgEquipmentLayer.appendChild(createSvgEl('rect', {
+            x: tipX - 6, y: tipY - 4, width: 18, height: 10, rx: 3,
+            fill: '#38bdf8', stroke: '#ffffff', 'stroke-width': 1.5
+          }));
+          svgEquipmentLayer.appendChild(createSvgEl('circle', {
+            cx: centerHands.x, cy: centerHands.y, r: 6, fill: '#38bdf8', stroke: '#ffffff', 'stroke-width': 2
+          }));
+        } else if (state.equipType === 'bat') {
+          // 両手持ち（右利き/左利き）
+          svgEquipmentLayer.appendChild(createSvgEl('line', {
+            x1: p.r_palm.x, y1: p.r_palm.y, x2: centerHands.x, y2: centerHands.y,
+            stroke: '#fbbf24', 'stroke-width': 2.5, 'stroke-dasharray': '4 3', opacity: 0.75
+          }));
+          svgEquipmentLayer.appendChild(createSvgEl('line', {
+            x1: p.l_palm.x, y1: p.l_palm.y, x2: centerHands.x, y2: centerHands.y,
+            stroke: '#fbbf24', 'stroke-width': 2.5, 'stroke-dasharray': '4 3', opacity: 0.75
+          }));
+          const tipX = centerHands.x + dirX * 64;
+          const tipY = centerHands.y - 68;
+          const dx = tipX - centerHands.x;
+          const dy = tipY - centerHands.y;
+          const len = Math.hypot(dx, dy);
+          const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+          const batG = createSvgEl('g', { transform: `translate(${centerHands.x}, ${centerHands.y}) rotate(${ang})` });
+          batG.appendChild(createSvgEl('path', {
+            d: `M 0 -2.5 L ${len} -7.5 A 7.5 7.5 0 0 1 ${len} 7.5 L 0 2.5 Z`,
+            fill: '#fbbf24', stroke: '#ffffff', 'stroke-width': 1.5
+          }));
+          svgEquipmentLayer.appendChild(batG);
+          svgEquipmentLayer.appendChild(createSvgEl('circle', {
+            cx: centerHands.x, cy: centerHands.y, r: 6, fill: '#fbbf24', stroke: '#ffffff', 'stroke-width': 2
+          }));
+        }
+      }
+
+      // 3. 確定済みライン ＆ ポイントレイヤー（ライン自体をタップで削除可能）
+      svgDrawnLayer.innerHTML = '';
+      state.items.forEach((item) => {
+        if (item.nodes.length === 1) {
+          const pt = p[item.nodes[0]];
+          if (!pt) return;
+          svgDrawnLayer.appendChild(createSvgEl('circle', {
+            cx: pt.x, cy: pt.y, r: 16,
+            fill: 'none', stroke: item.color, 'stroke-width': 3, opacity: 0.9
+          }));
+        } else if (item.nodes.length >= 2) {
+          const ptsStr = item.nodes.map((k) => `${p[k].x},${p[k].y}`).join(' ');
+          // 透明な太いヒットエリア（タップで削除）
+          const hitPoly = createSvgEl('polyline', {
+            points: ptsStr,
+            fill: 'none', stroke: 'transparent', 'stroke-width': 18,
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+            class: 'drawn-line-hit'
+          });
+          hitPoly.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.pendingNodes.length > 0) return; // 作成中は誤爆防止
+            removeItemById(item.id);
+          });
+
+          const visPoly = createSvgEl('polyline', {
+            points: ptsStr,
+            fill: 'none', stroke: item.color, 'stroke-width': 5.5,
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+            class: 'drawn-line-vis',
+            'pointer-events': 'none'
+          });
+
+          svgDrawnLayer.appendChild(hitPoly);
+          svgDrawnLayer.appendChild(visPoly);
+        }
+      });
+
+      // 4. 作成中の仮ラインレイヤー
+      svgPendingLayer.innerHTML = '';
+      if (state.pendingNodes.length >= 2) {
+        const ptsStr = state.pendingNodes.map((k) => `${p[k].x},${p[k].y}`).join(' ');
+        svgPendingLayer.appendChild(createSvgEl('polyline', {
+          points: ptsStr,
+          fill: 'none', stroke: '#ffffff', 'stroke-width': 4,
+          'stroke-dasharray': '6 5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+          'pointer-events': 'none'
+        }));
+      }
+
+      // 5. 13部位の〇（タップ可能ノード）
+      svgJointsLayer.innerHTML = '';
+      Object.keys(JOINT_POSITIONS_FRONT).forEach((key) => {
+        const pt = p[key];
+        const g = createSvgEl('g', { class: 'joint-group' });
+
+        // この関節に紐づく色（1点ポイント優先、なければ最新ライン）
+        const pointItem = state.items.find((it) => it.nodes.length === 1 && it.nodes[0] === key);
+        const lineItem = [...state.items].reverse().find((it) => it.nodes.length >= 2 && it.nodes.includes(key));
+        const pendingIdx = state.pendingNodes.indexOf(key);
+
+        let fillColor = '#0f172a';
+        let strokeColor = '#94a3b8';
+        let r = 9.5;
+        if (pendingIdx !== -1) {
+          fillColor = '#f97316';
+          strokeColor = '#ffffff';
+          r = 11.5;
+        } else if (pointItem) {
+          fillColor = pointItem.color;
+          strokeColor = '#ffffff';
+          r = 11;
+        } else if (lineItem) {
+          fillColor = lineItem.color;
+          strokeColor = '#ffffff';
+          r = 10;
+        }
+
+        // タップしやすい透明ヒットエリア
+        g.appendChild(createSvgEl('circle', { cx: pt.x, cy: pt.y, r: 21, fill: 'transparent' }));
+        // 表示用〇
+        g.appendChild(createSvgEl('circle', {
+          cx: pt.x, cy: pt.y, r: r,
+          fill: fillColor, stroke: strokeColor, 'stroke-width': 2.5,
+          class: 'joint-ring'
+        }));
+
+        // 作成中なら順番番号を表示
+        if (pendingIdx !== -1) {
+          const numText = createSvgEl('text', {
+            x: pt.x, y: pt.y + 4,
+            fill: '#ffffff', 'font-size': 11, 'font-weight': 800, 'text-anchor': 'middle',
+            'pointer-events': 'none'
+          });
+          numText.textContent = String(pendingIdx + 1);
+          g.appendChild(numText);
+        }
+
+        // 小さい部位名ラベル
+        let labelOffsetX = 0;
+        let labelOffsetY = 22;
+        if (key === 'head') labelOffsetY = -28;
+        else if (key.includes('shoulder') || key.includes('elbow') || key.includes('palm')) {
+          const isLeftSideOnScreen = pt.x < 160;
+          labelOffsetX = isLeftSideOnScreen ? -22 : 22;
+          labelOffsetY = 4;
+        } else if (key.includes('hip') || key.includes('knee')) {
+          const isLeftSideOnScreen = pt.x < 160;
+          labelOffsetX = isLeftSideOnScreen ? -24 : 24;
+          labelOffsetY = 4;
+        } else if (key.includes('toe')) {
+          labelOffsetY = 22;
+        }
+
+        const labelEl = createSvgEl('text', {
+          x: pt.x + labelOffsetX,
+          y: pt.y + labelOffsetY,
+          fill: (pendingIdx !== -1 || pointItem || lineItem) ? '#f8fafc' : '#94a3b8',
+          'font-size': 10,
+          'font-weight': 700,
+          'text-anchor': 'middle',
+          'pointer-events': 'none'
+        });
+        labelEl.textContent = NODE_LABELS[key];
+        g.appendChild(labelEl);
+
+        g.addEventListener('click', () => handleJointTap(key));
+        svgJointsLayer.appendChild(g);
+      });
+
+      renderBuildingStatus();
+      renderConfiguredItemsList();
+    }
+
+    function handleJointTap(key) {
+      const targetPts = state.pointCountMode;
+
+      // 1点モード：既に同じ関節に1点ポイントがあれば再タップで削除（トグル）
+      if (targetPts === 1) {
+        const existingIdx = state.items.findIndex((it) => it.nodes.length === 1 && it.nodes[0] === key);
+        if (existingIdx !== -1) {
+          state.items.splice(existingIdx, 1);
+        } else {
+          addConfiguredItem([key]);
+        }
+        state.pendingNodes = [];
+        state.trailHistory = [];
+        state.forceReprocess = true;
+        renderStickFigure();
+        return;
+      }
+
+      // 2点以上モード：直前と同じ点をタップしたらキャンセル扱い（1つ戻す）
+      if (state.pendingNodes[state.pendingNodes.length - 1] === key) {
+        state.pendingNodes.pop();
+        renderStickFigure();
+        return;
+      }
+
+      state.pendingNodes.push(key);
+
+      // 規定点数に達したら自動で確定し、次のラインを連続作成できる状態へ
+      if (state.pendingNodes.length >= targetPts) {
+        addConfiguredItem([...state.pendingNodes]);
+        state.pendingNodes = [];
+        state.trailHistory = [];
+        state.forceReprocess = true;
+      }
+      renderStickFigure();
+    }
+
+    function addConfiguredItem(nodes) {
+      const color = COLOR_PALETTE[state.nextColorIdx % COLOR_PALETTE.length];
+      state.nextColorIdx++;
+      state.items.push({
+        id: state.nextItemId++,
+        nodes,
+        color
+      });
+    }
+
+    function removeItemById(id) {
+      state.items = state.items.filter((it) => it.id !== id);
+      state.trailHistory = [];
+      state.forceReprocess = true;
+      renderStickFigure();
+    }
+
+    function renderBuildingStatus() {
+      const n = state.pointCountMode;
+      buildingModeBadge.textContent = n === 1 ? '1点ポイント' : `${n}点ライン`;
+
+      if (n === 1) {
+        buildingProgressText.textContent = '〇をタップして点を追加（再タップで削除）';
+        cancelBuildingBtn.classList.add('hidden');
+      } else if (state.pendingNodes.length === 0) {
+        buildingProgressText.textContent = `1点目の〇をタップしてください（全${n}点）`;
+        cancelBuildingBtn.classList.add('hidden');
+      } else {
+        const pathNames = state.pendingNodes.map((k) => NODE_LABELS[k]).join('→');
+        buildingProgressText.textContent = `選択中(${state.pendingNodes.length}/${n}): ${pathNames} → 次をタップ`;
+        cancelBuildingBtn.classList.remove('hidden');
+      }
+    }
+
+    function renderConfiguredItemsList() {
+      configuredItemsList.innerHTML = '';
+      if (state.items.length === 0) {
+        const span = document.createElement('span');
+        span.className = 'text-slate-500 text-[11px]';
+        span.textContent = 'まだ設定されていません（棒人間の〇をタップしてください）';
+        configuredItemsList.appendChild(span);
+        return;
+      }
+
+      state.items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-[11px] font-bold text-slate-200 transition active:scale-95';
+        btn.title = 'タップして削除';
+        const dot = document.createElement('span');
+        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+        dot.style.backgroundColor = item.color;
+        const text = document.createElement('span');
+        text.textContent = item.nodes.map((k) => NODE_LABELS[k]).join(' → ');
+        const del = document.createElement('span');
+        del.className = 'text-slate-400 ml-0.5';
+        del.textContent = '×';
+        btn.append(dot, text, del);
+        btn.addEventListener('click', () => removeItemById(item.id));
+        configuredItemsList.appendChild(btn);
+      });
+    }
+
+    toggleFacingViewBtn.addEventListener('click', () => {
+      state.figureView = state.figureView === 'front' ? 'back' : 'front';
+      renderStickFigure();
     });
+
+    cancelBuildingBtn.addEventListener('click', () => {
+      state.pendingNodes = [];
+      renderStickFigure();
+    });
+
+    btnUndoItem.addEventListener('click', () => {
+      if (state.pendingNodes.length > 0) {
+        state.pendingNodes.pop();
+      } else if (state.items.length > 0) {
+        state.items.pop();
+        state.trailHistory = [];
+        state.forceReprocess = true;
+      }
+      renderStickFigure();
+    });
+
+    btnClearItems.addEventListener('click', () => {
+      state.pendingNodes = [];
+      state.items = [];
+      state.nextColorIdx = 0;
+      state.trailHistory = [];
+      state.forceReprocess = true;
+      renderStickFigure();
+    });
+
+    // =========================================================================
+    // 点数モード選択 UI制御
+    // =========================================================================
+    function syncPointModeUI() {
+      ptsModeBtns.forEach((b) => {
+        const val = parseInt(b.dataset.pts, 10);
+        const active = !state.isCustomPtsMode && state.pointCountMode === val;
+        b.className = active
+          ? 'pts-mode-btn py-2.5 rounded-xl bg-orange-500 text-white border border-orange-400 text-xs font-extrabold shadow-sm transition active:scale-95'
+          : 'pts-mode-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition active:scale-95';
+      });
+      customPtsBtn.className = state.isCustomPtsMode
+        ? 'px-3 py-2 rounded-lg bg-orange-500 text-white border border-orange-400 text-xs font-extrabold shadow-sm transition shrink-0'
+        : 'px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition shrink-0';
+      renderBuildingStatus();
+    }
+
+    ptsModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.isCustomPtsMode = false;
+        state.pointCountMode = parseInt(btn.dataset.pts, 10);
+        state.pendingNodes = [];
+        syncPointModeUI();
+        renderStickFigure();
+      });
+    });
+
+    function applyCustomPtsMode() {
+      const val = Math.min(13, Math.max(1, parseInt(customPtsInput.value, 10) || 1));
+      customPtsInput.value = val;
+      state.isCustomPtsMode = true;
+      state.pointCountMode = val;
+      state.pendingNodes = [];
+      syncPointModeUI();
+      renderStickFigure();
+    }
+
+    customPtsBtn.addEventListener('click', applyCustomPtsMode);
+    customPtsInput.addEventListener('input', applyCustomPtsMode);
+
+    toggleAngles.addEventListener('change', (e) => {
+      state.showAngles = e.target.checked;
+      state.forceReprocess = true;
+    });
+
+    // =========================================================================
+    // 道具・持ち手 UI制御
+    // =========================================================================
+    function syncEquipUI() {
+      equipBtns.forEach((b) => {
+        const active = b.dataset.equip === state.equipType;
+        b.className = 'equip-btn py-2 px-1 rounded-lg text-[11px] font-bold transition ' +
+          (active ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-400 hover:text-white');
+      });
+
+      const isTwoHanded = state.equipType === 'golf' || state.equipType === 'bat';
+      rightHandSub.textContent = isTwoHanded ? '(右利き・両手)' : '';
+      leftHandSub.textContent = isTwoHanded ? '(左利き・両手)' : '';
+
+      handBtns.forEach((b) => {
+        const active = state.equipHand === b.dataset.hand;
+        b.className = active
+          ? 'hand-btn py-2.5 rounded-xl bg-cyan-600 text-white border border-cyan-400 text-xs font-bold shadow-sm transition active:scale-95'
+          : 'hand-btn py-2.5 rounded-xl bg-slate-950 text-slate-400 hover:text-white border border-slate-800 text-xs font-bold transition active:scale-95';
+      });
+
+      if (state.equipType === 'none') {
+        equipColorPanel.classList.add('hidden');
+        equipStatusLabel.textContent = '未選択';
+        equipStatusLabel.className = 'text-[11px] font-bold text-slate-400';
+      } else {
+        equipColorPanel.classList.remove('hidden');
+        if (!state.equipHand) {
+          equipStatusLabel.textContent = `${EQUIP_LABELS[state.equipType]}（右手/左手を選択）`;
+          equipStatusLabel.className = 'text-[11px] font-bold text-amber-300';
+        } else {
+          const handText = isTwoHanded
+            ? (state.equipHand === 'right' ? '右利き両手' : '左利き両手')
+            : (state.equipHand === 'right' ? '右手' : '左手');
+          equipStatusLabel.textContent = `${EQUIP_LABELS[state.equipType]}・${handText}`;
+          equipStatusLabel.className = 'text-[11px] font-bold text-cyan-300';
+        }
+      }
+      renderStickFigure();
+    }
+
+    equipBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.equipType = btn.dataset.equip;
+        if (state.equipType === 'none') {
+          state.equipHand = null;
+        }
+        state.lastEquipData = null;
+        state.trailHistory = [];
+        syncEquipUI();
+        state.forceReprocess = true;
+      });
+    });
+
+    handBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (state.equipType === 'none') {
+          showBanner('info', '先に道具を選んでください', '「ボール・ラケット・ゴルフ・バット」のいずれかを選んでから右手／左手を選択してください。');
+          return;
+        }
+        state.equipHand = state.equipHand === btn.dataset.hand ? null : btn.dataset.hand;
+        state.trailHistory = [];
+        syncEquipUI();
+        state.forceReprocess = true;
+      });
+    });
+
+    // スポイト機能
+    function setEyedropperMode(active) {
+      state.eyedropperMode = active;
+      if (active) {
+        eyedropperBanner.classList.remove('hidden');
+        overlayCanvas.classList.add('eyedropper-active');
+        eyedropperBtn.className = 'flex-1 py-2 px-3 rounded-xl bg-orange-500 text-white border border-orange-400 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm';
+        eyedropperBtnText.textContent = 'スポイト待機中...';
+      } else {
+        eyedropperBanner.classList.add('hidden');
+        overlayCanvas.classList.remove('eyedropper-active');
+        eyedropperBtn.className = 'flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/30 font-bold text-xs transition flex items-center justify-center gap-1.5';
+        eyedropperBtnText.textContent = '映像から道具の色を登録（スポイト）';
+      }
+    }
+
+    eyedropperBtn.addEventListener('click', () => {
+      if (state.mode === 'none') {
+        showBanner('info', '先にスタートしてください', 'カメラまたは動画でスタートしてから、右上の「⚙ 設定」→「映像から道具の色を登録」を押すと、映像上の道具をタップして色登録できます。');
+        return;
+      }
+      setStageView(true);
+      setEyedropperMode(true);
+    });
+
+    cancelEyedropperStageBtn.addEventListener('click', () => setEyedropperMode(false));
+
+    resetColorBtn.addEventListener('click', () => {
+      state.equipTargetHSV = { h: 20, s: 70, v: 65 };
+      equipColorSwatch.style.backgroundColor = '#d96b27';
+      state.forceReprocess = true;
+    });
+
+    equipSensitivitySlider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      state.equipSensitivity = val;
+      const label = val < 35 ? '厳密' : val > 65 ? '広め' : '標準';
+      sensitivityValue.textContent = `${label} (${val})`;
+      state.forceReprocess = true;
+    });
+
+    overlayCanvas.addEventListener('click', (e) => {
+      if (!state.eyedropperMode || state.mode === 'none') return;
+      if (!sourceVideo.videoWidth || !sourceVideo.videoHeight) return;
+
+      const rect = overlayCanvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      const videoRect = getVideoDisplayRect(rect.width, rect.height, sourceVideo.videoWidth, sourceVideo.videoHeight);
+      let normX = (clickX - videoRect.x) / videoRect.w;
+      const normY = (clickY - videoRect.y) / videoRect.h;
+
+      if (normX < 0 || normX > 1 || normY < 0 || normY > 1) return;
+      if (state.mode === 'camera' && state.isMirrored) normX = 1 - normX;
+
+      offCtx.drawImage(sourceVideo, 0, 0, offscreenCanvas.width, offscreenCanvas.height);
+      const px = Math.min(offscreenCanvas.width - 2, Math.max(1, Math.round(normX * offscreenCanvas.width)));
+      const py = Math.min(offscreenCanvas.height - 2, Math.max(1, Math.round(normY * offscreenCanvas.height)));
+      const imgData = offCtx.getImageData(px - 1, py - 1, 3, 3).data;
+
+      let rSum = 0, gSum = 0, bSum = 0;
+      const count = imgData.length / 4;
+      for (let i = 0; i < imgData.length; i += 4) {
+        rSum += imgData[i];
+        gSum += imgData[i + 1];
+        bSum += imgData[i + 2];
+      }
+      const r = Math.round(rSum / count);
+      const g = Math.round(gSum / count);
+      const b = Math.round(bSum / count);
+
+      state.equipTargetHSV = rgbToHsv(r, g, b);
+      equipColorSwatch.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+      setEyedropperMode(false);
+      state.forceReprocess = true;
+      showStageToast('道具の追尾色を登録しました！');
+    });
+
+    // =========================================================================
+    // 残影コントロール
+    // =========================================================================
+    function updateTrailDuration(val) {
+      const clamped = Math.round(Math.min(3.0, Math.max(0.0, val)) * 10) / 10;
+      state.trailDurationSec = clamped;
+      trailSlider.value = clamped.toFixed(1);
+      if (clamped === 0) {
+        trailDurationBadge.textContent = '0.0秒 (OFF)';
+        trailDurationBadge.className = 'text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+        state.trailHistory = [];
+      } else {
+        trailDurationBadge.textContent = `${clamped.toFixed(1)}秒`;
+        trailDurationBadge.className = 'text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30';
+      }
+    }
+    trailSlider.addEventListener('input', (e) => updateTrailDuration(parseFloat(e.target.value)));
+    trailMinusBtn.addEventListener('click', () => updateTrailDuration(state.trailDurationSec - 0.1));
+    trailPlusBtn.addEventListener('click', () => updateTrailDuration(state.trailDurationSec + 0.1));
+    trailTargetSelect.addEventListener('change', (e) => { state.trailTarget = e.target.value; });
 
     // =========================================================================
     // 映像画面 ⇔ ホーム（設定）画面の切り替え
@@ -796,9 +1408,7 @@
     }
 
     openSettingsBtn.addEventListener('click', () => setStageView(false));
-    resumeStageBtn.addEventListener('click', () => {
-      if (state.mode !== 'none') setStageView(true);
-    });
+    resumeStageBtn.addEventListener('click', () => { if (state.mode !== 'none') setStageView(true); });
     stopMediaHomeBtn.addEventListener('click', () => {
       stopCurrentMedia();
       state.mode = 'none';
@@ -807,13 +1417,9 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (state.eyedropperMode) {
-          setEyedropperMode(false);
-        } else if (state.isStageOpen) {
-          setStageView(false);
-        } else if (!guideModal.classList.contains('hidden')) {
-          closeGuide();
-        }
+        if (state.eyedropperMode) setEyedropperMode(false);
+        else if (state.isStageOpen) setStageView(false);
+        else if (!guideModal.classList.contains('hidden')) closeGuide();
       }
     });
 
@@ -863,7 +1469,7 @@
     }
 
     // =========================================================================
-    // カメラ起動・停止・切替・鏡像反転
+    // カメラ起動・停止・切替・鏡像反転（GitHub Pages向けフォールバック対応）
     // =========================================================================
     function stopCurrentMedia() {
       if (state.rafId) {
@@ -889,7 +1495,6 @@
       clearCanvas();
     }
 
-    // タブ離脱時にカメラを自動解放（他タブとの競合防止）
     window.addEventListener('pagehide', stopCurrentMedia);
     window.addEventListener('beforeunload', stopCurrentMedia);
 
@@ -909,10 +1514,10 @@
       stageMirrorStateLabel.textContent = mirrorText;
 
       if (state.isMirrored) {
-        homeMirrorToggleBtn.className = 'px-3 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 font-bold transition';
+        homeMirrorToggleBtn.className = 'px-2.5 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 font-bold transition';
         stageMirrorToggleBtn.className = 'px-3 py-2 rounded-full bg-slate-900/70 hover:bg-slate-800/90 backdrop-blur-md text-cyan-300 border border-cyan-400/40 text-xs font-bold shadow-lg transition active:scale-95';
       } else {
-        homeMirrorToggleBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 font-bold transition';
+        homeMirrorToggleBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 font-bold transition';
         stageMirrorToggleBtn.className = 'px-3 py-2 rounded-full bg-slate-900/70 hover:bg-slate-800/90 backdrop-blur-md text-slate-400 border border-white/20 text-xs font-bold shadow-lg transition active:scale-95';
       }
     }
@@ -984,9 +1589,7 @@
       state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
       state.isMirrored = state.facingMode === 'user';
       updateMirrorUI();
-      if (state.mode === 'camera') {
-        startCamera();
-      }
+      if (state.mode === 'camera') startCamera();
     }
     homeSwitchCameraBtn.addEventListener('click', handleSwitchCamera);
     stageSwitchCameraBtn.addEventListener('click', handleSwitchCamera);
@@ -1035,10 +1638,7 @@
         resizeOverlayCanvas();
         state.forceReprocess = true;
       };
-
-      sourceVideo.onseeked = () => {
-        state.forceReprocess = true;
-      };
+      sourceVideo.onseeked = () => { state.forceReprocess = true; };
 
       e.target.value = '';
     });
@@ -1098,254 +1698,6 @@
         });
         btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white shadow-sm transition';
       });
-    });
-
-    // =========================================================================
-    // 1. 個別ポイント表示（単体マーカー）UI制御
-    // =========================================================================
-    function syncPointBtnsUI() {
-      pointBtns.forEach((btn) => {
-        const key = btn.dataset.point;
-        const active = state.pointNodes.has(key);
-        const fullW = key === 'head' ? 'w-full ' : '';
-        if (active) {
-          btn.className = `point-btn ${fullW}py-2 rounded-xl bg-emerald-500/25 text-emerald-200 border border-emerald-400 text-xs font-bold transition active:scale-95`;
-        } else {
-          btn.className = `point-btn ${fullW}py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition active:scale-95`;
-        }
-      });
-    }
-
-    pointBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.point;
-        if (state.pointNodes.has(key)) state.pointNodes.delete(key);
-        else state.pointNodes.add(key);
-        state.trailHistory = [];
-        syncPointBtnsUI();
-        state.forceReprocess = true;
-      });
-    });
-
-    btnClearPoints.addEventListener('click', () => {
-      state.pointNodes.clear();
-      state.trailHistory = [];
-      syncPointBtnsUI();
-      state.forceReprocess = true;
-    });
-
-    // =========================================================================
-    // 2. 横ライン表示 ＆ 角度表示チェックボックス
-    // =========================================================================
-    Object.entries(partCheckboxes).forEach(([key, el]) => {
-      el.addEventListener('change', (e) => {
-        state.showParts[key] = e.target.checked;
-        state.trailHistory = [];
-        state.forceReprocess = true;
-      });
-    });
-
-    toggleAngles.addEventListener('change', (e) => {
-      state.showAngles = e.target.checked;
-      state.forceReprocess = true;
-    });
-
-    // =========================================================================
-    // 3. カスタム「ラインをつなぐ」UI制御
-    // =========================================================================
-    function renderCustomChainTags() {
-      customChainDisplay.innerHTML = '';
-      if (state.customNodes.length === 0) {
-        const span = document.createElement('span');
-        span.className = 'text-slate-500 text-[11px]';
-        span.textContent = '下の部位ボタンを繋ぎたい順にタップしてください';
-        customChainDisplay.appendChild(span);
-        return;
-      }
-      state.customNodes.forEach((key, idx) => {
-        const badge = document.createElement('span');
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/20 text-orange-200 border border-orange-500/40 font-bold text-[11px]';
-        badge.textContent = `${idx + 1}. ${NODE_LABELS[key] || key}`;
-        customChainDisplay.appendChild(badge);
-
-        if (idx < state.customNodes.length - 1) {
-          const arrow = document.createElement('span');
-          arrow.className = 'text-slate-500 font-bold text-[10px]';
-          arrow.textContent = '→';
-          customChainDisplay.appendChild(arrow);
-        }
-      });
-    }
-
-    nodeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.node;
-        if (state.customNodes[state.customNodes.length - 1] === key) return;
-        state.customNodes.push(key);
-        state.trailHistory = [];
-        renderCustomChainTags();
-        state.forceReprocess = true;
-      });
-    });
-
-    btnUndoNode.addEventListener('click', () => {
-      state.customNodes.pop();
-      state.trailHistory = [];
-      renderCustomChainTags();
-      state.forceReprocess = true;
-    });
-
-    btnClearNodes.addEventListener('click', () => {
-      state.customNodes = [];
-      state.trailHistory = [];
-      renderCustomChainTags();
-      state.forceReprocess = true;
-    });
-
-    // =========================================================================
-    // 5. 道具追尾UI制御
-    // =========================================================================
-    function syncEquipUI() {
-      equipBtns.forEach((b) => {
-        const active = b.dataset.equip === state.equipType;
-        b.className = `equip-btn py-2 px-1 rounded-lg text-[11px] font-bold transition ${b.dataset.equip === 'racket' ? 'col-span-2 sm:col-span-1 ' : ''}` +
-          (active ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-400 hover:text-white');
-      });
-      anchorBtns.forEach((b) => {
-        const active = state.equipAnchor !== null && b.dataset.anchor === state.equipAnchor;
-        b.className = 'anchor-btn py-2 rounded-lg text-xs font-bold transition ' +
-          (active ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white');
-      });
-    }
-
-    equipBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.equipType = btn.dataset.equip;
-        if (state.equipType === 'none') {
-          state.equipAnchor = null;
-        }
-        state.lastEquipData = null;
-        state.trailHistory = [];
-        syncEquipUI();
-        state.forceReprocess = true;
-      });
-    });
-
-    anchorBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.equipAnchor = state.equipAnchor === btn.dataset.anchor ? null : btn.dataset.anchor;
-        state.trailHistory = [];
-        syncEquipUI();
-        state.forceReprocess = true;
-      });
-    });
-
-    // スポイト機能
-    function setEyedropperMode(active) {
-      state.eyedropperMode = active;
-      if (active) {
-        eyedropperBanner.classList.remove('hidden');
-        overlayCanvas.classList.add('eyedropper-active');
-        eyedropperBtn.className = 'flex-1 py-2.5 px-3 rounded-xl bg-orange-500 text-white border border-orange-400 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm';
-        eyedropperBtnText.textContent = 'スポイト待機中...';
-      } else {
-        eyedropperBanner.classList.add('hidden');
-        overlayCanvas.classList.remove('eyedropper-active');
-        eyedropperBtn.className = 'flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-500/30 font-bold text-xs transition flex items-center justify-center gap-1.5';
-        eyedropperBtnText.textContent = '映像から色を登録（スポイト）';
-      }
-    }
-
-    eyedropperBtn.addEventListener('click', () => {
-      if (state.equipType === 'none') {
-        showBanner('info', '先に道具の種類を選択してください', '「ボール・ゴルフクラブ・バット・ラケット」のいずれかを選んでから色スポイトを使用してください。');
-        return;
-      }
-      if (state.mode === 'none') {
-        showBanner('info', '先にスタートしてください', 'カメラまたは動画でスタートしてから、右上の「⚙ 設定」→「映像から色を登録」を押すと、映像上の道具・ボールをタップして色登録できます。');
-        return;
-      }
-      setStageView(true);
-      setEyedropperMode(true);
-    });
-
-    cancelEyedropperStageBtn.addEventListener('click', () => {
-      setEyedropperMode(false);
-    });
-
-    resetColorBtn.addEventListener('click', () => {
-      state.equipTargetHSV = { h: 20, s: 70, v: 65 };
-      equipColorSwatch.style.backgroundColor = '#d96b27';
-      state.forceReprocess = true;
-    });
-
-    equipSensitivitySlider.addEventListener('input', (e) => {
-      const val = parseInt(e.target.value, 10);
-      state.equipSensitivity = val;
-      const label = val < 35 ? '厳密' : val > 65 ? '広め' : '標準';
-      sensitivityValue.textContent = `${label} (${val})`;
-      state.forceReprocess = true;
-    });
-
-    overlayCanvas.addEventListener('click', (e) => {
-      if (!state.eyedropperMode || state.mode === 'none') return;
-      if (!sourceVideo.videoWidth || !sourceVideo.videoHeight) return;
-
-      const rect = overlayCanvas.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const clickY = e.clientY - rect.top;
-
-      const videoRect = getVideoDisplayRect(rect.width, rect.height, sourceVideo.videoWidth, sourceVideo.videoHeight);
-      let normX = (clickX - videoRect.x) / videoRect.w;
-      const normY = (clickY - videoRect.y) / videoRect.h;
-
-      if (normX < 0 || normX > 1 || normY < 0 || normY > 1) return;
-      if (state.mode === 'camera' && state.isMirrored) normX = 1 - normX;
-
-      offCtx.drawImage(sourceVideo, 0, 0, offscreenCanvas.width, offscreenCanvas.height);
-      const px = Math.min(offscreenCanvas.width - 2, Math.max(1, Math.round(normX * offscreenCanvas.width)));
-      const py = Math.min(offscreenCanvas.height - 2, Math.max(1, Math.round(normY * offscreenCanvas.height)));
-      const imgData = offCtx.getImageData(px - 1, py - 1, 3, 3).data;
-
-      let rSum = 0, gSum = 0, bSum = 0;
-      const count = imgData.length / 4;
-      for (let i = 0; i < imgData.length; i += 4) {
-        rSum += imgData[i];
-        gSum += imgData[i + 1];
-        bSum += imgData[i + 2];
-      }
-      const r = Math.round(rSum / count);
-      const g = Math.round(gSum / count);
-      const b = Math.round(bSum / count);
-
-      state.equipTargetHSV = rgbToHsv(r, g, b);
-      equipColorSwatch.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
-      setEyedropperMode(false);
-      state.forceReprocess = true;
-      showStageToast('追尾色を登録しました！');
-    });
-
-    // =========================================================================
-    // 4. 残影コントロール
-    // =========================================================================
-    function updateTrailDuration(val) {
-      const clamped = Math.round(Math.min(3.0, Math.max(0.0, val)) * 10) / 10;
-      state.trailDurationSec = clamped;
-      trailSlider.value = clamped.toFixed(1);
-      if (clamped === 0) {
-        trailDurationBadge.textContent = '0.0秒 (OFF)';
-        trailDurationBadge.className = 'text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
-        state.trailHistory = [];
-      } else {
-        trailDurationBadge.textContent = `${clamped.toFixed(1)}秒`;
-        trailDurationBadge.className = 'text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30';
-      }
-    }
-    trailSlider.addEventListener('input', (e) => updateTrailDuration(parseFloat(e.target.value)));
-    trailMinusBtn.addEventListener('click', () => updateTrailDuration(state.trailDurationSec - 0.1));
-    trailPlusBtn.addEventListener('click', () => updateTrailDuration(state.trailDurationSec + 0.1));
-    trailTargetSelect.addEventListener('change', (e) => {
-      state.trailTarget = e.target.value;
     });
 
     // =========================================================================
@@ -1439,17 +1791,21 @@
       };
     }
 
+    // 道具のアンカー座標（ゴルフ・バットは両手持ち＝中央、ボール・ラケットは選択した手）
     function getEquipAnchorNorm(nodesNorm) {
-      if (!nodesNorm || !state.equipAnchor) return null;
-      if (state.equipAnchor === 'left') return nodesNorm.l_palm;
-      if (state.equipAnchor === 'right') return nodesNorm.r_palm;
-      if (nodesNorm.l_palm && nodesNorm.r_palm) {
-        return {
-          x: (nodesNorm.l_palm.x + nodesNorm.r_palm.x) / 2,
-          y: (nodesNorm.l_palm.y + nodesNorm.r_palm.y) / 2
-        };
+      if (!nodesNorm || !state.equipHand || state.equipType === 'none') return null;
+      if (state.equipType === 'golf' || state.equipType === 'bat') {
+        if (nodesNorm.l_palm && nodesNorm.r_palm) {
+          return {
+            x: (nodesNorm.l_palm.x + nodesNorm.r_palm.x) / 2,
+            y: (nodesNorm.l_palm.y + nodesNorm.r_palm.y) / 2
+          };
+        }
+        return state.equipHand === 'right'
+          ? (nodesNorm.r_palm || nodesNorm.l_palm)
+          : (nodesNorm.l_palm || nodesNorm.r_palm);
       }
-      return nodesNorm.r_palm || nodesNorm.l_palm || null;
+      return state.equipHand === 'right' ? nodesNorm.r_palm : nodesNorm.l_palm;
     }
 
     // =========================================================================
@@ -1475,7 +1831,7 @@
     }
 
     function detectEquipmentInFrame(anchorNormPos) {
-      if (state.equipType === 'none') return null;
+      if (state.equipType === 'none' || !state.equipHand) return null;
 
       const w = offscreenCanvas.width;
       const h = offscreenCanvas.height;
@@ -1564,13 +1920,11 @@
     }
 
     // =========================================================================
-    // 角度計算ヘルパー
+    // 角度計算 ＆ Canvas描画ユーティリティ
     // =========================================================================
     function calcAngle3Pts(a, b, c) {
-      const baX = a.x - b.x;
-      const baY = a.y - b.y;
-      const bcX = c.x - b.x;
-      const bcY = c.y - b.y;
+      const baX = a.x - b.x, baY = a.y - b.y;
+      const bcX = c.x - b.x, bcY = c.y - b.y;
       const dot = baX * bcX + baY * bcY;
       const magBA = Math.hypot(baX, baY);
       const magBC = Math.hypot(bcX, bcY);
@@ -1586,9 +1940,6 @@
       return Math.round(Math.abs((rad * 180) / Math.PI) * 10) / 10;
     }
 
-    // =========================================================================
-    // Canvas 描画ユーティリティ
-    // =========================================================================
     function drawLine(p1, p2, color, width = 4, alpha = 1.0, dashed = false) {
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -1622,24 +1973,22 @@
       ctx.restore();
     }
 
-    function drawTargetMarker(p, color = '#34d399', alpha = 1.0, isTrail = false) {
+    function drawTargetMarker(p, color, alpha = 1.0, isTrail = false) {
       ctx.save();
       ctx.globalAlpha = alpha;
-      const r = isTrail ? 4 : 9;
+      const r = isTrail ? 4 : 10;
       if (!isTrail) {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(p.x - 13, p.y);
-        ctx.lineTo(p.x + 13, p.y);
-        ctx.moveTo(p.x, p.y - 13);
-        ctx.lineTo(p.x, p.y + 13);
+        ctx.moveTo(p.x - 14, p.y); ctx.lineTo(p.x + 14, p.y);
+        ctx.moveTo(p.x, p.y - 14); ctx.lineTo(p.x, p.y + 14);
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.strokeStyle = color;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 3;
         ctx.stroke();
       }
       ctx.beginPath();
@@ -1667,7 +2016,7 @@
     }
 
     function drawEquipment(anchorPt, equipData, videoRect, alpha = 1.0, isTrail = false) {
-      if (!equipData || state.equipType === 'none') return;
+      if (!equipData || state.equipType === 'none' || !state.equipHand) return;
 
       const centerPt = toCanvasPoint(equipData.x, equipData.y, videoRect);
       const tipPt = toCanvasPoint(equipData.tipX, equipData.tipY, videoRect);
@@ -1771,10 +2120,8 @@
 
     function drawFrame(landmarks, equipData, videoRect, alpha = 1.0, isTrail = false) {
       const target = state.trailTarget;
-      const shouldDrawBody = !isTrail || target === 'all' || target === 'body_only';
-      const shouldDrawPoints = !isTrail || target === 'all' || target === 'body_only' || target === 'points_only';
-      const shouldDrawCustom = !isTrail || target === 'all' || target === 'custom_equip';
-      const shouldDrawEquip = !isTrail || target === 'all' || target === 'custom_equip' || target === 'equip_only';
+      const shouldDrawItems = !isTrail || target === 'all' || target === 'lines_only';
+      const shouldDrawEquip = !isTrail || target === 'all' || target === 'equip_only';
 
       const nodesNorm = extractBodyNodesNorm(landmarks);
       const nodesCanvas = {};
@@ -1784,76 +2131,45 @@
         });
       }
 
-      // 1. パーツ別 横ライン
-      if (shouldDrawBody && nodesNorm) {
-        const horizontalPairs = [
-          { key: 'shoulder', a: 'l_shoulder', b: 'r_shoulder', color: '#22d3ee', label: '肩' },
-          { key: 'elbow',    a: 'l_elbow',    b: 'r_elbow',    color: '#a78bfa', label: '肘' },
-          { key: 'palm',     a: 'l_palm',     b: 'r_palm',     color: '#38bdf8', label: '手の平' },
-          { key: 'hip',      a: 'l_hip',      b: 'r_hip',      color: '#4ade80', label: '骨盤' },
-          { key: 'knee',     a: 'l_knee',     b: 'r_knee',     color: '#facc15', label: '膝' },
-          { key: 'toe',      a: 'l_toe',      b: 'r_toe',      color: '#f472b6', label: 'つま先' }
-        ];
-
-        for (const pair of horizontalPairs) {
-          if (!state.showParts[pair.key]) continue;
-          const pA = nodesCanvas[pair.a];
-          const pB = nodesCanvas[pair.b];
-          if (pA && pB) {
-            drawLine(pA, pB, pair.color, isTrail ? 2.5 : 4.5, alpha);
-            drawPoint(pA, pair.color, isTrail ? 3 : 5, alpha);
-            drawPoint(pB, pair.color, isTrail ? 3 : 5, alpha);
-
-            if (!isTrail && state.showAngles) {
-              const tilt = calcHorizontalTilt(pA, pB);
-              drawLabelPill(`${pair.label} ${tilt}°`, (pA.x + pB.x) / 2, (pA.y + pB.y) / 2 - 14);
-            }
-          }
-        }
-      }
-
-      // 2. 個別ポイント表示
-      if (shouldDrawPoints && nodesNorm && state.pointNodes.size > 0) {
-        for (const key of state.pointNodes) {
-          const pt = nodesCanvas[key];
-          if (!pt) continue;
-          const markerColor = key === 'head' ? '#f87171' : '#34d399';
-          drawTargetMarker(pt, markerColor, alpha, isTrail);
-        }
-      }
-
-      // 3. カスタムライン
-      if (shouldDrawCustom && nodesNorm && state.customNodes.length > 0) {
-        const chainPts = state.customNodes.map((key) => ({ key, pt: nodesCanvas[key] }));
-
-        for (let i = 0; i < chainPts.length - 1; i++) {
-          const cur = chainPts[i].pt;
-          const nxt = chainPts[i + 1].pt;
-          if (cur && nxt) {
-            drawLine(cur, nxt, '#fb923c', isTrail ? 3.5 : 6, alpha);
-          }
-        }
-
-        for (let i = 0; i < chainPts.length; i++) {
-          const cur = chainPts[i].pt;
-          if (!cur) continue;
-          drawPoint(cur, '#fb923c', isTrail ? 4 : 7.5, alpha);
-
-          if (!isTrail && state.showAngles && i > 0 && i < chainPts.length - 1) {
-            const prev = chainPts[i - 1].pt;
-            const nxt = chainPts[i + 1].pt;
-            if (prev && nxt) {
-              const ang = calcAngle3Pts(prev, cur, nxt);
-              if (ang !== null) {
-                const label = NODE_LABELS[chainPts[i].key] || '';
-                drawLabelPill(`${label} ${ang}°`, cur.x + 36, cur.y - 10, 'rgba(234, 88, 12, 0.92)');
+      // 棒人間で設定された全ポイント・ラインを描画
+      if (shouldDrawItems && nodesNorm && state.items.length > 0) {
+        for (const item of state.items) {
+          if (item.nodes.length === 1) {
+            const pt = nodesCanvas[item.nodes[0]];
+            if (pt) drawTargetMarker(pt, item.color, alpha, isTrail);
+          } else if (item.nodes.length >= 2) {
+            const pts = item.nodes.map((k) => ({ key: k, pt: nodesCanvas[k] }));
+            for (let i = 0; i < pts.length - 1; i++) {
+              if (pts[i].pt && pts[i + 1].pt) {
+                drawLine(pts[i].pt, pts[i + 1].pt, item.color, isTrail ? 3 : 5.5, alpha);
               }
             }
+            for (let i = 0; i < pts.length; i++) {
+              if (!pts[i].pt) continue;
+              drawPoint(pts[i].pt, item.color, isTrail ? 3.5 : 6.5, alpha);
+
+              // 3点以上は途中関節の角度を表示
+              if (!isTrail && state.showAngles && pts.length >= 3 && i > 0 && i < pts.length - 1) {
+                const prev = pts[i - 1].pt;
+                const nxt = pts[i + 1].pt;
+                if (prev && nxt) {
+                  const ang = calcAngle3Pts(prev, pts[i].pt, nxt);
+                  if (ang !== null) {
+                    drawLabelPill(`${NODE_LABELS[pts[i].key]} ${ang}°`, pts[i].pt.x + 34, pts[i].pt.y - 10);
+                  }
+                }
+              }
+            }
+            // 2点ラインは傾き角度を中点に表示
+            if (!isTrail && state.showAngles && pts.length === 2 && pts[0].pt && pts[1].pt) {
+              const tilt = calcHorizontalTilt(pts[0].pt, pts[1].pt);
+              drawLabelPill(`${tilt}°`, (pts[0].pt.x + pts[1].pt.x) / 2, (pts[0].pt.y + pts[1].pt.y) / 2 - 14);
+            }
           }
         }
       }
 
-      // 4. 道具・ボール描画
+      // 道具描画
       if (shouldDrawEquip && equipData) {
         const anchorNorm = getEquipAnchorNorm(nodesNorm);
         const anchorPt = anchorNorm ? toCanvasPoint(anchorNorm.x, anchorNorm.y, videoRect) : null;
@@ -1910,7 +2226,7 @@
             console.warn('骨格推論スキップ:', err);
           }
 
-          if (state.equipType !== 'none') {
+          if (state.equipType !== 'none' && state.equipHand) {
             const nodesNorm = extractBodyNodesNorm(state.lastPoseResult);
             const anchorNorm = getEquipAnchorNorm(nodesNorm);
             state.lastEquipData = detectEquipmentInFrame(anchorNorm);
@@ -1934,11 +2250,11 @@
       state.rafId = requestAnimationFrame(loop);
     }
 
-    // 初期UI反映 ＆ AIモデル読み込み開始
-    renderCustomChainTags();
-    syncPointBtnsUI();
+    // 初期化実行
+    syncPointModeUI();
     syncEquipUI();
     updateMirrorUI();
+    renderStickFigure();
     initPoseLandmarker();
   </script>
 </body>
