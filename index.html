@@ -169,7 +169,7 @@
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-white">1. 棒人間の〇をタップして設定</h2>
             <p id="figureInstruction" class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-              右で点数を選んでから、つなぎたい〇をタップ（既存の点・線は再タップで削除）
+              右で「ポイント」か「ライン」を選んで〇をタップ（既存の点・線は再タップで削除）
             </p>
           </div>
           <!-- 正面／背面 切替ボタン -->
@@ -181,8 +181,8 @@
         <!-- 作成中ステータス表示バー -->
         <div id="buildingStatusBar" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="buildingModeBadge" class="px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40 font-extrabold shrink-0">2点ライン</span>
-            <span id="buildingProgressText" class="text-slate-300 truncate">1点目の〇をタップしてください</span>
+            <span id="buildingModeBadge" class="px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40 font-extrabold shrink-0">ライン（2点）</span>
+            <span id="buildingProgressText" class="text-slate-300 truncate">始点の〇をタップしてください</span>
           </div>
           <button id="cancelBuildingBtn" class="hidden px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold shrink-0">取消</button>
         </div>
@@ -223,45 +223,32 @@
         </div>
       </div>
 
-      <!-- 右カラム：点数選択・道具選択・残影・スタート -->
+      <!-- 右カラム：モード選択・道具選択・残影・スタート -->
       <div class="lg:col-span-6 flex flex-col gap-4">
 
-        <!-- A. つなぐ点数モード選択 -->
+        <!-- A. ポイント／ライン モード選択 -->
         <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-md flex flex-col gap-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">2. つなぐポイント数を選ぶ</h2>
+            <h2 class="text-sm font-extrabold text-white">2. モードを選ぶ</h2>
             <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 cursor-pointer">
               <input id="toggleAngles" type="checkbox" checked class="accent-emerald-400" />
               角度を表示
             </label>
           </div>
           <p class="text-xs text-slate-400 leading-relaxed">
-            選んだ点数だけ棒人間の〇をタップすると自動で色を変えてラインになります。続けて次のラインも引けます（1点＝点マーカー）。
+            「ポイント」は1タップで点、「ライン」は2点をつないで線を引きます（自動で色分け）。3点以上つなぎたいときは、前の終点を次の始点にして続けてタップしてください。
           </p>
 
-          <!-- 点数ボタン群 -->
-          <div class="grid grid-cols-4 gap-1.5">
-            <button data-pts="1" class="pts-mode-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition active:scale-95">
-              1点<span class="block text-[10px] font-normal opacity-80">ポイント</span>
+          <!-- 2択モードボタン群 -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button data-pts="1" class="pts-mode-btn py-3.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-extrabold transition active:scale-95">
+              ● ポイント
+              <span class="block text-[11px] font-normal opacity-80 mt-0.5">〇に点をつける</span>
             </button>
-            <button data-pts="2" class="pts-mode-btn py-2.5 rounded-xl bg-orange-500 text-white border border-orange-400 text-xs font-extrabold shadow-sm transition active:scale-95">
-              2点<span class="block text-[10px] font-normal opacity-90">直線</span>
+            <button data-pts="2" class="pts-mode-btn py-3.5 px-3 rounded-xl bg-orange-500 text-white border border-orange-400 text-sm font-extrabold shadow-sm transition active:scale-95">
+              ╱ ライン
+              <span class="block text-[11px] font-normal opacity-90 mt-0.5">2つの〇をつなぐ</span>
             </button>
-            <button data-pts="3" class="pts-mode-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition active:scale-95">
-              3点<span class="block text-[10px] font-normal opacity-80">角度つき</span>
-            </button>
-            <button data-pts="4" class="pts-mode-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition active:scale-95">
-              4点<span class="block text-[10px] font-normal opacity-80">連続線</span>
-            </button>
-          </div>
-
-          <!-- 〇点（自由入力） -->
-          <div class="flex items-center gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
-            <button id="customPtsBtn" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition shrink-0">
-              自由入力モード
-            </button>
-            <input id="customPtsInput" type="number" min="1" max="13" value="5" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center text-sm font-extrabold text-orange-400 focus:outline-none focus:border-orange-500" />
-            <span class="text-xs font-bold text-slate-300">点つなぐ（1〜13）</span>
           </div>
         </div>
 
@@ -408,7 +395,42 @@
       </div>
 
       <!-- 映像画面用トースト通知 -->
-      <div id="stageToast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-600/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-2xl backdrop-blur-md pointer-events-none whitespace-nowrap"></div>
+      <div id="stageToast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-emerald-600/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-2xl backdrop-blur-md pointer-events-none whitespace-nowrap"></div>
+
+      <!-- 録画完了ミニバー（再保存用） -->
+      <div id="recSavedBar" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900/92 backdrop-blur-md text-white border border-emerald-400/50 rounded-full px-3.5 py-2 shadow-2xl flex items-center gap-2 text-xs font-bold whitespace-nowrap">
+        <span class="text-emerald-400">✓</span>
+        <span id="recSavedText">録画を保存しました</span>
+        <button id="recDownloadAgainBtn" class="px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold transition active:scale-95">⬇ 再保存</button>
+        <button id="recSavedCloseBtn" class="p-1 rounded-full hover:bg-white/10 text-slate-300" aria-label="閉じる">✕</button>
+      </div>
+
+      <!-- カメラ録画コントロールバー（カメラ起動時のみ下部中央に表示） -->
+      <div id="cameraRecordBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/80 backdrop-blur-md border border-white/25 rounded-full px-3 py-2 shadow-2xl flex items-center gap-2" style="bottom: max(1.25rem, env(safe-area-inset-bottom));">
+        <!-- 録画経過時間ピル -->
+        <div id="recTimerPill" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-xs font-mono font-extrabold text-rose-200 tabular-nums">
+          <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+          <span id="recTimerText">00:00</span>
+        </div>
+
+        <!-- 録画開始ボタン -->
+        <button id="recStartBtn" class="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg flex items-center gap-1.5 transition whitespace-nowrap">
+          <span class="w-3 h-3 rounded-full bg-white inline-block"></span>
+          録画
+        </button>
+
+        <!-- 一時停止 / 再開ボタン -->
+        <button id="recPauseBtn" class="hidden px-3.5 py-2 rounded-full bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md items-center gap-1 transition whitespace-nowrap">
+          <span id="recPauseIcon">⏸</span>
+          <span id="recPauseLabel">一時停止</span>
+        </button>
+
+        <!-- 録画停止ボタン -->
+        <button id="recStopBtn" class="hidden px-3.5 py-2 rounded-full bg-slate-100 hover:bg-white active:scale-95 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md items-center gap-1 transition whitespace-nowrap">
+          <span>⏹</span>
+          <span>停止</span>
+        </button>
+      </div>
     </div>
 
     <!-- 動画再生コントロールバー（動画読み込み時のみ表示） -->
@@ -464,8 +486,8 @@
       </div>
       <div class="space-y-3 text-xs sm:text-sm leading-relaxed">
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
-          <h3 class="font-bold text-orange-400 mb-1">1. 棒人間をタップしてラインを作る</h3>
-          <p class="text-slate-300">「1点・2点・3点・4点・自由入力」から点数を選び、棒人間の〇を順にタップすると自動で色を変えてラインが引かれます。続けて何本でも追加でき、引いた線や点をもう一度タップすると消せます。</p>
+          <h3 class="font-bold text-orange-400 mb-1">1. 棒人間をタップしてポイント・ラインを作る</h3>
+          <p class="text-slate-300">「ポイント」を選ぶと1タップで点、「ライン」を選ぶと2点をつないで線を引けます（自動で色分け）。3点以上つなぎたいときは前の終点を次の始点にして続けてタップしてください。引いた線や点は再タップで消せます。</p>
         </div>
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
           <h3 class="font-bold text-cyan-400 mb-1">2. 正面／背面の切替について</h3>
@@ -474,6 +496,10 @@
         <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
           <h3 class="font-bold text-emerald-400 mb-1">3. 道具追尾 ＆ 残影</h3>
           <p class="text-slate-300">ボール・ラケットは選んだ手に、ゴルフ・バットは右利き／左利きの両手持ちとして追尾します。スタート後に「⚙ 設定」→「映像から道具の色を登録」でタップすると高精度に追尾します。</p>
+        </div>
+        <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
+          <h3 class="font-bold text-rose-400 mb-1">4. カメラ映像の録画・保存</h3>
+          <p class="text-slate-300">カメラ起動中は画面下部の「録画」「一時停止」「停止」ボタンで、ラインや残影を重ねた映像をそのまま録画・保存できます（保存形式は端末に応じて MP4 または WebM が自動選択されます）。</p>
         </div>
       </div>
       <div class="mt-5 flex justify-end">
@@ -484,6 +510,8 @@
 
   <!-- オフスクリーンCanvas（色追尾用） -->
   <canvas id="offscreenCanvas" width="160" height="120" class="hidden"></canvas>
+  <!-- 録画合成用Canvas（非表示） -->
+  <canvas id="recordCanvas" class="hidden"></canvas>
 
   <!-- メインスクリプト -->
   <script type="module">
@@ -549,8 +577,24 @@
     const ctx = overlayCanvas.getContext('2d');
     const offscreenCanvas = document.getElementById('offscreenCanvas');
     const offCtx = offscreenCanvas.getContext('2d', { willReadFrequently: true });
+    const recordCanvas = document.getElementById('recordCanvas');
+    const recCtx = recordCanvas.getContext('2d');
     const stageContainer = document.getElementById('stageContainer');
     const stageToast = document.getElementById('stageToast');
+
+    const cameraRecordBar = document.getElementById('cameraRecordBar');
+    const recTimerPill = document.getElementById('recTimerPill');
+    const recDot = document.getElementById('recDot');
+    const recTimerText = document.getElementById('recTimerText');
+    const recStartBtn = document.getElementById('recStartBtn');
+    const recPauseBtn = document.getElementById('recPauseBtn');
+    const recPauseIcon = document.getElementById('recPauseIcon');
+    const recPauseLabel = document.getElementById('recPauseLabel');
+    const recStopBtn = document.getElementById('recStopBtn');
+    const recSavedBar = document.getElementById('recSavedBar');
+    const recSavedText = document.getElementById('recSavedText');
+    const recDownloadAgainBtn = document.getElementById('recDownloadAgainBtn');
+    const recSavedCloseBtn = document.getElementById('recSavedCloseBtn');
 
     const aiStatusBadge = document.getElementById('aiStatusBadge');
     const aiStatusDot = document.getElementById('aiStatusDot');
@@ -619,8 +663,6 @@
 
     const toggleAngles = document.getElementById('toggleAngles');
     const ptsModeBtns = document.querySelectorAll('.pts-mode-btn');
-    const customPtsBtn = document.getElementById('customPtsBtn');
-    const customPtsInput = document.getElementById('customPtsInput');
 
     // 道具UI関連
     const equipBtns = document.querySelectorAll('.equip-btn');
@@ -659,13 +701,26 @@
 
       // 棒人間設定状態
       figureView: 'front', // 'front' | 'back'
-      pointCountMode: 2,   // 1〜13（デフォルト: 2点ライン）
-      isCustomPtsMode: false,
+      pointCountMode: 2,   // 1（ポイント） | 2（ライン）
       pendingNodes: [],    // 作成中のノード配列
       items: [],           // [{ id, nodes: [...], color }]（デフォルト: 未選択）
       nextColorIdx: 0,
       nextItemId: 1,
       showAngles: true,
+
+      // 録画状態（カメラ起動時）
+      mediaRecorder: null,
+      recordStream: null,
+      recordedChunks: [],
+      isRecording: false,
+      isRecordingPaused: false,
+      recStartTimestamp: 0,
+      recElapsedMs: 0,
+      recTimerInterval: null,
+      recMimeType: '',
+      lastRecordedUrl: null,
+      lastRecordedFilename: '',
+      discardNextRecording: false,
 
       // 道具設定状態（デフォルト: なし・未選択）
       equipType: 'none',   // 'none' | 'ball' | 'racket' | 'golf' | 'bat'
@@ -1040,14 +1095,13 @@
         } else {
           addConfiguredItem([key]);
         }
-        state.pendingNodes = [];
         state.trailHistory = [];
         state.forceReprocess = true;
         renderStickFigure();
         return;
       }
 
-      // 2点以上モード：直前と同じ点をタップしたらキャンセル扱い（1つ戻す）
+      // 2点ラインモード：始点と同じ点をタップしたらキャンセル
       if (state.pendingNodes[state.pendingNodes.length - 1] === key) {
         state.pendingNodes.pop();
         renderStickFigure();
@@ -1056,9 +1110,18 @@
 
       state.pendingNodes.push(key);
 
-      // 規定点数に達したら自動で確定し、次のラインを連続作成できる状態へ
-      if (state.pendingNodes.length >= targetPts) {
-        addConfiguredItem([...state.pendingNodes]);
+      // 2点揃ったら確定（既に同じ2点のラインがあれば再選択で削除）
+      if (state.pendingNodes.length >= 2) {
+        const [a, b] = state.pendingNodes;
+        const dupIdx = state.items.findIndex(
+          (it) => it.nodes.length === 2 &&
+            ((it.nodes[0] === a && it.nodes[1] === b) || (it.nodes[0] === b && it.nodes[1] === a))
+        );
+        if (dupIdx !== -1) {
+          state.items.splice(dupIdx, 1);
+        } else {
+          addConfiguredItem([a, b]);
+        }
         state.pendingNodes = [];
         state.trailHistory = [];
         state.forceReprocess = true;
@@ -1085,17 +1148,17 @@
 
     function renderBuildingStatus() {
       const n = state.pointCountMode;
-      buildingModeBadge.textContent = n === 1 ? '1点ポイント' : `${n}点ライン`;
+      buildingModeBadge.textContent = n === 1 ? 'ポイント（1点）' : 'ライン（2点）';
 
       if (n === 1) {
         buildingProgressText.textContent = '〇をタップして点を追加（再タップで削除）';
         cancelBuildingBtn.classList.add('hidden');
       } else if (state.pendingNodes.length === 0) {
-        buildingProgressText.textContent = `1点目の〇をタップしてください（全${n}点）`;
+        buildingProgressText.textContent = '始点の〇をタップしてください';
         cancelBuildingBtn.classList.add('hidden');
       } else {
-        const pathNames = state.pendingNodes.map((k) => NODE_LABELS[k]).join('→');
-        buildingProgressText.textContent = `選択中(${state.pendingNodes.length}/${n}): ${pathNames} → 次をタップ`;
+        const startName = NODE_LABELS[state.pendingNodes[0]];
+        buildingProgressText.textContent = `始点: ${startName} → 終点の〇をタップしてください`;
         cancelBuildingBtn.classList.remove('hidden');
       }
     }
@@ -1159,25 +1222,21 @@
     });
 
     // =========================================================================
-    // 点数モード選択 UI制御
+    // ポイント／ライン モード選択 UI制御
     // =========================================================================
     function syncPointModeUI() {
       ptsModeBtns.forEach((b) => {
         const val = parseInt(b.dataset.pts, 10);
-        const active = !state.isCustomPtsMode && state.pointCountMode === val;
+        const active = state.pointCountMode === val;
         b.className = active
-          ? 'pts-mode-btn py-2.5 rounded-xl bg-orange-500 text-white border border-orange-400 text-xs font-extrabold shadow-sm transition active:scale-95'
-          : 'pts-mode-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition active:scale-95';
+          ? 'pts-mode-btn py-3.5 px-3 rounded-xl bg-orange-500 text-white border border-orange-400 text-sm font-extrabold shadow-sm transition active:scale-95'
+          : 'pts-mode-btn py-3.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-extrabold transition active:scale-95';
       });
-      customPtsBtn.className = state.isCustomPtsMode
-        ? 'px-3 py-2 rounded-lg bg-orange-500 text-white border border-orange-400 text-xs font-extrabold shadow-sm transition shrink-0'
-        : 'px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold transition shrink-0';
       renderBuildingStatus();
     }
 
     ptsModeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.isCustomPtsMode = false;
         state.pointCountMode = parseInt(btn.dataset.pts, 10);
         state.pendingNodes = [];
         syncPointModeUI();
@@ -1185,23 +1244,282 @@
       });
     });
 
-    function applyCustomPtsMode() {
-      const val = Math.min(13, Math.max(1, parseInt(customPtsInput.value, 10) || 1));
-      customPtsInput.value = val;
-      state.isCustomPtsMode = true;
-      state.pointCountMode = val;
-      state.pendingNodes = [];
-      syncPointModeUI();
-      renderStickFigure();
-    }
-
-    customPtsBtn.addEventListener('click', applyCustomPtsMode);
-    customPtsInput.addEventListener('input', applyCustomPtsMode);
-
     toggleAngles.addEventListener('change', (e) => {
       state.showAngles = e.target.checked;
       state.forceReprocess = true;
     });
+
+    // =========================================================================
+    // カメラ録画機能（映像＋骨格ライン・道具・残影を合成して保存）
+    // =========================================================================
+    function pickSupportedRecordMimeType() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const candidates = [
+        'video/mp4;codecs=avc1.42E01E',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      for (const type of candidates) {
+        try {
+          if (typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(type)) {
+            return type;
+          }
+        } catch (_) {
+          // 判定エラー時は次の候補へ
+        }
+      }
+      return '';
+    }
+
+    function formatRecTimer(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function buildRecordFilename(mimeType) {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const ext = (mimeType && mimeType.includes('mp4')) ? 'mp4' : 'webm';
+      return `multiform_${stamp}.${ext}`;
+    }
+
+    function triggerDownload(url, filename) {
+      if (!url) return;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function syncRecordUI() {
+      if (!state.isRecording) {
+        recTimerPill.classList.add('hidden');
+        recTimerPill.classList.remove('flex');
+        recStartBtn.classList.remove('hidden');
+        recPauseBtn.classList.add('hidden');
+        recPauseBtn.classList.remove('flex');
+        recStopBtn.classList.add('hidden');
+        recStopBtn.classList.remove('flex');
+        recTimerText.textContent = '00:00';
+      } else {
+        recTimerPill.classList.remove('hidden');
+        recTimerPill.classList.add('flex');
+        recStartBtn.classList.add('hidden');
+        recPauseBtn.classList.remove('hidden');
+        recPauseBtn.classList.add('flex');
+        recStopBtn.classList.remove('hidden');
+        recStopBtn.classList.add('flex');
+
+        if (state.isRecordingPaused) {
+          recDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+          recPauseBtn.className = 'px-3.5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md flex items-center gap-1 transition whitespace-nowrap';
+          recPauseIcon.textContent = '▶';
+          recPauseLabel.textContent = '再開';
+        } else {
+          recDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+          recPauseBtn.className = 'px-3.5 py-2 rounded-full bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md flex items-center gap-1 transition whitespace-nowrap';
+          recPauseIcon.textContent = '⏸';
+          recPauseLabel.textContent = '一時停止';
+        }
+      }
+    }
+
+    function drawCompositeRecordFrame() {
+      if (!sourceVideo.videoWidth || !sourceVideo.videoHeight) return;
+      const rw = recordCanvas.width;
+      const rh = recordCanvas.height;
+      if (rw === 0 || rh === 0) return;
+
+      // 1. カメラ映像を描画（鏡像ONなら左右反転）
+      recCtx.save();
+      recCtx.clearRect(0, 0, rw, rh);
+      if (state.mode === 'camera' && state.isMirrored) {
+        recCtx.translate(rw, 0);
+        recCtx.scale(-1, 1);
+      }
+      recCtx.drawImage(sourceVideo, 0, 0, rw, rh);
+      recCtx.restore();
+
+      // 2. オーバーレイCanvasの映像表示領域のみを切り出して合成
+      const rect = stageContainer.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0 || overlayCanvas.width <= 0 || overlayCanvas.height <= 0) return;
+      const videoRect = getVideoDisplayRect(rect.width, rect.height, sourceVideo.videoWidth, sourceVideo.videoHeight);
+      const dpr = window.devicePixelRatio || 1;
+      const sx = Math.max(0, Math.min(overlayCanvas.width - 1, Math.round(videoRect.x * dpr)));
+      const sy = Math.max(0, Math.min(overlayCanvas.height - 1, Math.round(videoRect.y * dpr)));
+      const sw = Math.max(1, Math.min(overlayCanvas.width - sx, Math.round(videoRect.w * dpr)));
+      const sh = Math.max(1, Math.min(overlayCanvas.height - sy, Math.round(videoRect.h * dpr)));
+      recCtx.drawImage(overlayCanvas, sx, sy, sw, sh, 0, 0, rw, rh);
+    }
+
+    function startRecording() {
+      if (state.mode !== 'camera' || state.isRecording) return;
+      if (!sourceVideo.videoWidth || !sourceVideo.videoHeight) {
+        showStageToast('カメラ映像の準備中です');
+        return;
+      }
+      if (typeof MediaRecorder === 'undefined' || typeof recordCanvas.captureStream !== 'function') {
+        showStageToast('このブラウザは録画機能に対応していません');
+        return;
+      }
+
+      // 長辺1280px以内に収めて端末負荷を抑える
+      const vw = sourceVideo.videoWidth;
+      const vh = sourceVideo.videoHeight;
+      const scale = Math.min(1, 1280 / Math.max(vw, vh));
+      recordCanvas.width = Math.max(2, Math.round((vw * scale) / 2) * 2);
+      recordCanvas.height = Math.max(2, Math.round((vh * scale) / 2) * 2);
+
+      drawCompositeRecordFrame();
+      recSavedBar.classList.add('hidden');
+
+      try {
+        const recordStream = recordCanvas.captureStream(30);
+        const mimeType = pickSupportedRecordMimeType();
+        let recorder;
+        try {
+          recorder = mimeType
+            ? new MediaRecorder(recordStream, { mimeType, videoBitsPerSecond: 4_000_000 })
+            : new MediaRecorder(recordStream);
+        } catch (_) {
+          recorder = new MediaRecorder(recordStream);
+        }
+
+        state.recordStream = recordStream;
+        state.mediaRecorder = recorder;
+        state.recMimeType = recorder.mimeType || mimeType || 'video/webm';
+        state.recordedChunks = [];
+        state.discardNextRecording = false;
+        state.isRecording = true;
+        state.isRecordingPaused = false;
+        state.recElapsedMs = 0;
+        state.recStartTimestamp = performance.now();
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            state.recordedChunks.push(ev.data);
+          }
+        };
+
+        recorder.onstop = () => {
+          if (state.recordStream) {
+            state.recordStream.getTracks().forEach((t) => t.stop());
+            state.recordStream = null;
+          }
+          const chunks = state.recordedChunks;
+          const discard = state.discardNextRecording;
+          const finalMime = state.recMimeType;
+          state.recordedChunks = [];
+          state.mediaRecorder = null;
+
+          if (discard || chunks.length === 0) return;
+
+          const blob = new Blob(chunks, { type: finalMime });
+          if (state.lastRecordedUrl) URL.revokeObjectURL(state.lastRecordedUrl);
+          state.lastRecordedUrl = URL.createObjectURL(blob);
+          state.lastRecordedFilename = buildRecordFilename(finalMime);
+
+          triggerDownload(state.lastRecordedUrl, state.lastRecordedFilename);
+          const extLabel = finalMime.includes('mp4') ? 'MP4' : 'WebM';
+          recSavedText.textContent = `録画を保存しました (${extLabel})`;
+          if (state.isStageOpen) {
+            recSavedBar.classList.remove('hidden');
+          } else {
+            showBanner('success', '録画を保存しました', `ファイル名: ${state.lastRecordedFilename}`);
+          }
+        };
+
+        recorder.onerror = (ev) => {
+          console.error('録画エラー:', ev);
+          stopRecording(true);
+          showStageToast('録画中にエラーが発生しました');
+        };
+
+        recorder.start(250);
+        if (state.recTimerInterval) clearInterval(state.recTimerInterval);
+        state.recTimerInterval = setInterval(() => {
+          if (!state.isRecording) return;
+          const ms = state.isRecordingPaused
+            ? state.recElapsedMs
+            : state.recElapsedMs + (performance.now() - state.recStartTimestamp);
+          recTimerText.textContent = formatRecTimer(ms);
+        }, 200);
+
+        syncRecordUI();
+        updateResumeBar();
+      } catch (err) {
+        console.error('録画開始失敗:', err);
+        showStageToast('録画を開始できませんでした');
+        state.isRecording = false;
+        syncRecordUI();
+      }
+    }
+
+    function togglePauseRecording(forcePause = false) {
+      if (!state.isRecording || !state.mediaRecorder) return;
+      if (forcePause && state.isRecordingPaused) return;
+
+      try {
+        if (!state.isRecordingPaused) {
+          if (state.mediaRecorder.state === 'recording' && typeof state.mediaRecorder.pause === 'function') {
+            state.mediaRecorder.pause();
+          }
+          state.recElapsedMs += performance.now() - state.recStartTimestamp;
+          state.isRecordingPaused = true;
+          recTimerText.textContent = formatRecTimer(state.recElapsedMs);
+          if (!forcePause) showStageToast('録画を一時停止しました');
+        } else {
+          if (state.mediaRecorder.state === 'paused' && typeof state.mediaRecorder.resume === 'function') {
+            state.mediaRecorder.resume();
+          }
+          state.recStartTimestamp = performance.now();
+          state.isRecordingPaused = false;
+          showStageToast('録画を再開しました');
+        }
+        syncRecordUI();
+        updateResumeBar();
+      } catch (err) {
+        console.warn('録画一時停止/再開エラー:', err);
+        showStageToast('一時停止に非対応のブラウザです');
+      }
+    }
+
+    function stopRecording(discard = false) {
+      if (state.recTimerInterval) {
+        clearInterval(state.recTimerInterval);
+        state.recTimerInterval = null;
+      }
+      state.discardNextRecording = discard;
+      const recorder = state.mediaRecorder;
+      state.isRecording = false;
+      state.isRecordingPaused = false;
+      syncRecordUI();
+      updateResumeBar();
+
+      if (recorder && recorder.state !== 'inactive') {
+        try {
+          recorder.stop();
+        } catch (err) {
+          console.warn('録画停止エラー:', err);
+        }
+      }
+    }
+
+    recStartBtn.addEventListener('click', startRecording);
+    recPauseBtn.addEventListener('click', () => togglePauseRecording(false));
+    recStopBtn.addEventListener('click', () => stopRecording(false));
+    recDownloadAgainBtn.addEventListener('click', () => {
+      triggerDownload(state.lastRecordedUrl, state.lastRecordedFilename);
+      showStageToast('再ダウンロードを開始しました');
+    });
+    recSavedCloseBtn.addEventListener('click', () => recSavedBar.classList.add('hidden'));
 
     // =========================================================================
     // 道具・持ち手 UI制御
@@ -1375,7 +1693,9 @@
     // =========================================================================
     function updateResumeBar() {
       if (state.mode === 'camera') {
-        resumeStatusText.textContent = 'カメラが起動中です';
+        resumeStatusText.textContent = state.isRecording
+          ? (state.isRecordingPaused ? 'カメラ録画を一時停止中です' : 'カメラ録画中です（● REC）')
+          : 'カメラが起動中です';
         resumeBar.classList.remove('hidden');
       } else if (state.mode === 'video') {
         resumeStatusText.textContent = '動画が読み込み済みです';
@@ -1391,9 +1711,12 @@
         document.body.classList.add('stage-active');
         if (state.mode === 'camera') {
           stageCameraMiniBar.classList.remove('hidden');
+          cameraRecordBar.classList.remove('hidden');
           videoControls.classList.add('hidden');
         } else if (state.mode === 'video') {
           stageCameraMiniBar.classList.add('hidden');
+          cameraRecordBar.classList.add('hidden');
+          recSavedBar.classList.add('hidden');
           videoControls.classList.remove('hidden');
         }
         requestAnimationFrame(() => {
@@ -1401,7 +1724,12 @@
           state.forceReprocess = true;
         });
       } else {
+        if (state.isRecording && !state.isRecordingPaused) {
+          togglePauseRecording(true);
+          showBanner('info', '録画を一時停止しました', '設定変更後に「▶ 映像画面に戻る」から録画を再開できます。');
+        }
         document.body.classList.remove('stage-active');
+        recSavedBar.classList.add('hidden');
         setEyedropperMode(false);
         updateResumeBar();
       }
@@ -1468,10 +1796,10 @@
       }
     }
 
-    // =========================================================================
-    // カメラ起動・停止・切替・鏡像反転（GitHub Pages向けフォールバック対応）
-    // =========================================================================
-    function stopCurrentMedia() {
+    function stopCurrentMedia(discardRecording = false) {
+      if (state.isRecording) {
+        stopRecording(discardRecording);
+      }
       if (state.rafId) {
         cancelAnimationFrame(state.rafId);
         state.rafId = null;
@@ -1495,8 +1823,8 @@
       clearCanvas();
     }
 
-    window.addEventListener('pagehide', stopCurrentMedia);
-    window.addEventListener('beforeunload', stopCurrentMedia);
+    window.addEventListener('pagehide', () => stopCurrentMedia(true));
+    window.addEventListener('beforeunload', () => stopCurrentMedia(true));
 
     function updateMirrorUI() {
       const facingText = state.facingMode === 'user' ? 'イン' : 'アウト';
@@ -1586,6 +1914,9 @@
     startCameraBtn.addEventListener('click', startCamera);
 
     function handleSwitchCamera() {
+      if (state.isRecording) {
+        stopRecording(false);
+      }
       state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
       state.isMirrored = state.facingMode === 'user';
       updateMirrorUI();
@@ -2133,6 +2464,8 @@
 
       // 棒人間で設定された全ポイント・ラインを描画
       if (shouldDrawItems && nodesNorm && state.items.length > 0) {
+        const adjacency = new Map();
+
         for (const item of state.items) {
           if (item.nodes.length === 1) {
             const pt = nodesCanvas[item.nodes[0]];
@@ -2147,23 +2480,36 @@
             for (let i = 0; i < pts.length; i++) {
               if (!pts[i].pt) continue;
               drawPoint(pts[i].pt, item.color, isTrail ? 3.5 : 6.5, alpha);
+            }
+            // 2点ラインの傾き角度表示 ＆ 接続関節の集計
+            if (!isTrail && state.showAngles && pts.length === 2) {
+              const [kA, kB] = item.nodes;
+              if (!adjacency.has(kA)) adjacency.set(kA, new Set());
+              if (!adjacency.has(kB)) adjacency.set(kB, new Set());
+              adjacency.get(kA).add(kB);
+              adjacency.get(kB).add(kA);
 
-              // 3点以上は途中関節の角度を表示
-              if (!isTrail && state.showAngles && pts.length >= 3 && i > 0 && i < pts.length - 1) {
-                const prev = pts[i - 1].pt;
-                const nxt = pts[i + 1].pt;
-                if (prev && nxt) {
-                  const ang = calcAngle3Pts(prev, pts[i].pt, nxt);
-                  if (ang !== null) {
-                    drawLabelPill(`${NODE_LABELS[pts[i].key]} ${ang}°`, pts[i].pt.x + 34, pts[i].pt.y - 10);
-                  }
-                }
+              if (pts[0].pt && pts[1].pt) {
+                const tilt = calcHorizontalTilt(pts[0].pt, pts[1].pt);
+                drawLabelPill(`${tilt}°`, (pts[0].pt.x + pts[1].pt.x) / 2, (pts[0].pt.y + pts[1].pt.y) / 2 - 14);
               }
             }
-            // 2点ラインは傾き角度を中点に表示
-            if (!isTrail && state.showAngles && pts.length === 2 && pts[0].pt && pts[1].pt) {
-              const tilt = calcHorizontalTilt(pts[0].pt, pts[1].pt);
-              drawLabelPill(`${tilt}°`, (pts[0].pt.x + pts[1].pt.x) / 2, (pts[0].pt.y + pts[1].pt.y) / 2 - 14);
+          }
+        }
+
+        // 2本のラインが同じ関節でつながっている場合は関節角度を自動表示
+        if (!isTrail && state.showAngles) {
+          for (const [jointKey, neighborSet] of adjacency.entries()) {
+            if (neighborSet.size !== 2) continue;
+            const [n1, n2] = Array.from(neighborSet);
+            const pCenter = nodesCanvas[jointKey];
+            const p1 = nodesCanvas[n1];
+            const p2 = nodesCanvas[n2];
+            if (pCenter && p1 && p2) {
+              const ang = calcAngle3Pts(p1, pCenter, p2);
+              if (ang !== null) {
+                drawLabelPill(`${NODE_LABELS[jointKey]} ${ang}°`, pCenter.x + 34, pCenter.y - 10);
+              }
             }
           }
         }
@@ -2179,6 +2525,7 @@
 
     function renderAll() {
       const rect = stageContainer.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       ctx.clearRect(0, 0, rect.width, rect.height);
 
       if (!sourceVideo.videoWidth || !sourceVideo.videoHeight) return;
@@ -2198,6 +2545,11 @@
       }
 
       drawFrame(state.lastPoseResult, state.lastEquipData, videoRect, 1.0, false);
+
+      // 録画中はカメラ映像とオーバーレイを合成Canvasへ書き出し
+      if (state.isRecording && !state.isRecordingPaused) {
+        drawCompositeRecordFrame();
+      }
     }
 
     // =========================================================================
@@ -2253,6 +2605,7 @@
     // 初期化実行
     syncPointModeUI();
     syncEquipUI();
+    syncRecordUI();
     updateMirrorUI();
     renderStickFigure();
     initPoseLandmarker();
